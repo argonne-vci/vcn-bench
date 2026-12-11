@@ -1,0 +1,92 @@
+# Copyright (c) 2026 UChicago Argonne, LLC. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# See the LICENSE file in the repository root for the full license text.
+
+name: aggressive_curtailment_1000vcn_faststart
+version: "1.0.0"
+concurrency: 4
+description: >
+  Phase 21 DEMO variant -- Fast-start curtailment scenario for 1000 VCNs.
+  Site cap: 2,520 kW (35% of 7,200 kW peak fleet demand).
+  Aggregate uncurtailed demand: 1000 x Volkswagen_ID4_2023 @ ~7.68 kW = 7,680 kW.
+  Oversubscription ratio: 3.05x cap.
+
+  KEY DIFFERENCE from aggressive-curtailment-1000vcn.yaml: start window compressed
+  to 5 min (vs 10 min) so the fleet aggregate hits 7,680 kW and Opti-VGI is forced
+  to curtail. The original 10-min window caused sessions to stagger in as others
+  staggered out -- fleet never peaked and zero curtailment commands were issued.
+
+  KNOWN RISK -- CitrineOS rate limit: CitrineOS processes ~100 StartTransactions/min.
+  5-min window = 200/min = 2x that limit. Expect some "Call already in progress"
+  heartbeat errors and potentially 5-15% of sessions failing to start cleanly.
+  The scorecard will not be a clean 1000/1000 -- acceptable if curtailment is clearly
+  demonstrated and the failure mode is documented. Phase 7 characterized CitrineOS
+  AMQP saturation at ~600 VCNs under high concurrency; at 200/min we are above the
+  safe rate but well below the connection-drop threshold.
+
+  Timeline: VCNs boot staggered over 30s (t=0..30s). Sessions start t=60..360s
+  (5-min window, ~200/min). Fleet hits ~7,680 kW around t=360s and stays there.
+  Opti-VGI issues SetChargingProfile curtailment commands to hold fleet at 2,520 kW.
+  Sessions run 10 min each. Last session starts t=360s, stops t=960s. Unenroll t=1020s.
+  Total run time: ~17 min. Telemetry estimate: ~750 MB.
+
+  IMPORTANT -- csms_url is a PLACEHOLDER: always override with --csms ws://<EC2-IP>:8092
+  on the CLI when running against EC2.
+  A run without --csms override will fail with ECONNREFUSED.
+
+time:
+  mode: real_time
+  speed: 1
+
+adapter:
+  type: "ocpp16j"
+  options:
+    cbid_prefix: "VCN-BENCH"
+    csms_url: "ws://REPLACE_WITH_EC2_IP:8092"
+    call_timeout_ms: 30000
+    idTag: "VCN-BENCH_TAG_001"
+    perVcnIdTag: true
+    skipScpWait: true
+    voltage_v: 240
+    phases: 1
+    charge_point_vendor: "VCN-BENCH"
+    charge_point_model: "VCN_ScaleDemo"
+
+vcn_cohort:
+  count: 1000
+
+generators:
+  # Phase 1: Stations boot and join the OCPP network staggered over 30s.
+  # BootNotification + StatusNotification(Available) + heartbeat starts.
+  # All 1000 VCNs are online and idle before any charging begins.
+  - type: staggered_enroll_all
+    enroll_window_ms: 0
+
+  # Phase 2: Vehicles plug in staggered over 5 min starting at t=60s.
+  # ~200 StartTransactions/min -- above CitrineOS's ~100/min safe rate.
+  # Expect some heartbeat errors and minor session-start failures.
+  # Fleet aggregate hits ~7,680 kW around t=360s, forcing Opti-VGI curtailment.
+  # Each session runs 10 min. Last session starts t=360s, stops t=960s.
+  - type: staggered_control_sessions
+    target: all
+    start_window_ms: [60000, 360000]
+    stop_window_ms: [360000, 960000]
+    session_id_prefix: "demo_"
+
+  - type: ev_charge_profile
+    target: all
+    ev_model: "Volkswagen_ID4_2023"
+    evse_type: "L2-240-32"
+    initial_soc: 0.20
+    target_soc: 0.80
+    sample_interval_ms: 10000
+    session_duration_ms: 600000
+    base_offset_ms: 60000
+
+  - type: program_unenroll_all
+    at_ms: 1020000
+
+assertions:
+  timing_fidelity:
+    p95_threshold_ms: 5000
+    max_threshold_ms: 15000

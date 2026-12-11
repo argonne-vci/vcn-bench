@@ -1,0 +1,106 @@
+# Copyright (c) 2026 UChicago Argonne, LLC. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# See the LICENSE file in the repository root for the full license text.
+
+name: optivgi_vcn_config_6vcn
+version: "1.0.0"
+description: >
+  Phase 45 OPTI-03 comparison scenario. Run TWICE against the same registered
+  6-VCN fleet: once with the per-VCN /vcn_config overlay present on the Opti-VGI
+  sidecar (the "wired" run) and once with it absent (the "baseline" run). The
+  ONLY difference between the two runs is whether the bridge's /vcn_config POST
+  reaches the sidecar -- cbid_prefix, registration, seed and the site cap below
+  are identical in both.
+
+  Two load-bearing design properties make the comparison observable rather than
+  vacuous: (1) the six VCNs target six DISTINCT per-VCN energy levels, none
+  within 1 kWh of the uniform 30 kWh registration-time default, so a uniform
+  baseline cannot look identical to a heterogeneous wired run by construction;
+  (2) the fleet's aggregate power ceiling (~52.25 kW) exceeds the 25 kW site cap
+  in force during the run, so Opti-VGI must actually allocate scarce power
+  rather than grant every EV its full request in both runs.
+
+adapter:
+  type: "ocpp16j"
+  options:
+    cbid_prefix: "VCN-BENCH"
+    csms_url: "ws://REPLACE_WITH_EC2_IP:8092"
+    call_timeout_ms: 30000
+    idTag: "VCN-BENCH_TAG_001"
+    perVcnIdTag: false
+    voltage_v: 240
+    phases: 1
+    charge_point_vendor: "VCN-BENCH"
+    charge_point_model: "VCN_ScaleDemo"
+
+vcn_cohort:
+  count: 6
+
+model:
+  nominal_voltage_v: 240
+
+# Binding site cap -- MANDATORY, not a tuning knob. Below this value Opti-VGI
+# grants every EV its full requested power in BOTH the baseline and the wired
+# run (nothing scarce to allocate), so the per-VCN energy targets below could
+# never change the dispatched profile and the OPTI-03 comparison would be
+# vacuous. This value is IDENTICAL in the baseline and wired runs and is
+# therefore never the variable under test -- only the presence/absence of the
+# /vcn_config overlay is.
+site_limit_schedule:
+  - offset_s: 0
+    kw: 25
+
+generators:
+  - type: program_enroll_all
+    at_ms: 0
+
+  - type: staggered_control_sessions
+    target: all
+    start_window_ms: [5000, 35000]
+    stop_window_ms: [125000, 125000]
+    session_id_prefix: "optivgi_"
+    # ev_model_overrides is consumed by the ev_charge_profile generator below
+    # (expandStaggeredControlSessions does not read it) -- carried here too so
+    # the per-VCN assignment is visible at both generator blocks that target
+    # the same six VCNs.
+    ev_model_overrides:
+      vcn_0: "Toyota_Prius-Prime_2024"
+      vcn_1: "Fiat_500e_2018"
+      vcn_2: "Chevy_Bolt_2017"
+      vcn_3: "Volkswagen_ID4_2023"
+      vcn_4: "Tesla_Cybertruck_2024"
+      vcn_5: "Rivian_R1T_2022"
+
+  # Heterogeneity is MANDATORY, not cosmetic: with one shared EV model every
+  # target_energy_kwh below would be identical, the wired overlay would be
+  # uniform, and Opti-VGI's relative allocation would match the uniform-default
+  # baseline exactly -- so the comparison could not show a difference even when
+  # the sidecar wiring works perfectly. These six models, at evse_type
+  # L2-240-50 (50 A cap -- none of the six models' native max_charge_a exceeds
+  # 48.46 A, so the EVSE never binds and each VCN's power ceiling is its own
+  # model's real rate), span 9.07-90.00 kWh in energy target and 3.6-11.6 kW in
+  # power ceiling -- every value differs materially from both the uniform
+  # 30 kWh default and from every other VCN.
+  - type: ev_charge_profile
+    target: all
+    evse_type: "L2-240-50"
+    initial_soc: 0.20
+    target_soc: 0.80
+    sample_interval_ms: 10000
+    session_duration_ms: 120000
+    base_offset_ms: 5000
+    ev_model_overrides:
+      vcn_0: "Toyota_Prius-Prime_2024"
+      vcn_1: "Fiat_500e_2018"
+      vcn_2: "Chevy_Bolt_2017"
+      vcn_3: "Volkswagen_ID4_2023"
+      vcn_4: "Tesla_Cybertruck_2024"
+      vcn_5: "Rivian_R1T_2022"
+
+  - type: program_unenroll_all
+    at_ms: 130000
+
+assertions:
+  timing_fidelity:
+    p95_threshold_ms: 5000
+    max_threshold_ms: 15000

@@ -1,0 +1,43 @@
+# Copyright (c) 2026 UChicago Argonne, LLC. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# See the LICENSE file in the repository root for the full license text.
+
+name: "Smart Charging Multi-Period E2E"
+version: "1.0.0"
+description: >
+  E2E test for multi-period SetChargingProfile + purpose hierarchy.
+  Mock CSMS sends a 2-period TxProfile (16A for 15s, then 8A) plus a
+  ChargePointMaxProfile (20A). Session runs 45s so the period transition
+  fires and MeterValues reflect the power change.
+
+adapter:
+  type: "ocpp16j"
+  options:
+    cbid_prefix: "VCN-BENCH"
+    csms_url: "ws://localhost:9000"
+    call_timeout_ms: 10000
+    meter_values_interval_s: 5
+    meter_value_wh_increment: 250
+    voltage_v: 240
+
+vcn_cohort:
+  count: 1
+  config:
+    rampRateKwPerSecond: 50
+
+generators:
+  - type: program_enroll_all
+    at_ms: 0
+
+  - type: staggered_control_sessions
+    target: all
+    start_offsets_ms: [2000]
+    stop_offsets_ms: [47000]
+    session_id_prefix: "scp_"
+
+  - type: program_unenroll_all
+    at_ms: 55000
+
+assertions:
+  timing_fidelity:
+    p95_error_ms_threshold: 5000

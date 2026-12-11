@@ -1,0 +1,22 @@
+version: 2
+updates:
+  # JavaScript/TypeScript dependencies (npm)
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+
+  # Python dependencies declared in pyproject.toml (tools/ EV-model fitting,
+  # Opti-VGI sidecar). Dependabot reads pyproject.toml version constraints;
+  # it does not independently resolve uv.lock, so re-run `uv lock` locally
+  # after accepting an update that changes a constraint.
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+
+  # GitHub Actions workflow dependencies
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"

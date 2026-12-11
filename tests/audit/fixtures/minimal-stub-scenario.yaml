@@ -1,0 +1,31 @@
+# Copyright (c) 2026 UChicago Argonne, LLC. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# See the LICENSE file in the repository root for the full license text.
+
+name: audit_fixture_scenario
+version: "1.0.0"
+description: Throwaway fixture for the automated web app audit — never hand-edited.
+
+vcn_cohort:
+  count: 1
+  config:
+    load_type: "flexible"
+    max_power_kw: 50
+
+model:
+  nominal_voltage_v: 240
+
+generators:
+  - type: program_enroll_all
+    at_ms: 0
+    target: all
+
+  - type: staggered_control_sessions
+    target: all
+    start_offsets_ms: [100]
+    stop_offsets_ms: [300]
+    session_id_prefix: "audit_"
+
+  - type: program_unenroll_all
+    at_ms: 400
+    target: all

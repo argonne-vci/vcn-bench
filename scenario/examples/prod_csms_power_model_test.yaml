@@ -1,0 +1,76 @@
+# Copyright (c) 2026 UChicago Argonne, LLC. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# See the LICENSE file in the repository root for the full license text.
+
+name: prod_csms_power_model_test
+version: "1.0.0"
+description: >
+  Test deterministic MeterValues against a production CSMS with 30s reporting
+  interval. Verifies that the OCPP adapter produces consistent, physics-based
+  power/energy readings and that SetChargingProfile envelopes are correctly
+  reflected in subsequent MeterValues.
+
+adapter:
+  type: "ocpp16j"
+  options:
+    # Exact chargeBoxIdentity — used as WebSocket path and chargePointSerialNumber.
+    # Must match a registered charger in the CSMS.
+    charge_box_identity: "REPLACE_WITH_YOUR_CHARGE_BOX_ID"
+
+    # Your CSMS endpoint. WSS = secure WebSocket; ws:// is fine for a local stack.
+    csms_url: "wss://REPLACE_WITH_YOUR_CSMS_HOST:8890"
+
+    # Timeouts and reliability
+    call_timeout_ms: 30000        # 30s timeout for production
+    retry_max_attempts: 3
+    retry_backoff_ms: 1000
+
+    # MeterValues configuration
+    meter_values_interval_s: 30   # Every 30 seconds (standard production interval)
+    voltage_v: 240
+    phases: 1
+
+    # Authorization
+    idTag: "EVREST12345"
+
+    # Charge point info for BootNotification
+    charge_point_vendor: "VCN-BENCH"
+    charge_point_model: "VCN_Test"
+
+vcn_cohort:
+  count: 1
+  config:
+    load_type: "flexible"
+    max_power_kw: 7.68            # 240V x 32A = 7.68kW
+
+generators:
+  # Enroll immediately
+  - type: program_enroll_all
+    at_ms: 0
+
+  # Session lifecycle - 15 minute test
+  - type: staggered_control_sessions
+    target: all
+    start_offsets_ms: [5000]      # Start session 5s after enroll
+    stop_offsets_ms: [905000]     # Stop after 15 minutes + 5s buffer
+    session_id_prefix: "pwr_model_"
+
+  # EV charge profile - use Bolt model with physics
+  - type: ev_charge_profile
+    target: all
+    ev_model: "Bolt"              # Can change to: GV60, 2024_Cybertruck, Polestar3, etc.
+    evse_type: "L2-240-32"
+    initial_soc: 0.20             # Start at 20% SOC
+    target_soc: 0.25              # Target 25% (~3.3kWh for 15 min test)
+    sample_interval_ms: 1000     # Update setpoint every 1s
+    session_duration_ms: 900000   # 15 minute session
+    base_offset_ms: 5000          # Align with session start
+
+  # Unenroll after session complete
+  - type: program_unenroll_all
+    at_ms: 965000                 # 15min + 65s (60s after stop for CSMS response)
+
+assertions:
+  timing_fidelity:
+    p95_threshold_ms: 5000        # Relaxed for real-time production
+    max_threshold_ms: 10000

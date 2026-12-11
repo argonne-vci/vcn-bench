@@ -1,0 +1,57 @@
+# Copyright (c) 2026 UChicago Argonne, LLC. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# See the LICENSE file in the repository root for the full license text.
+
+name: basic_session_with_adapter_ocpp16j_online_retry
+version: "1.0.0"
+description: >
+  Online OCPP 1.6J session that tests connection backoff and retry logic.
+  One VCN enrolls, starts a session, runs long enough to send multiple
+  MeterValues messages, then stops and unenrolls. Adapter options use short
+  timeouts and retry parameters to exercise retry of StartTransaction,
+  MeterValues, and StopTransaction.
+
+adapter:
+  type: "ocpp16j"
+  options:
+    cbid_prefix: "VCN-BENCH"
+    csms_url: "ws://localhost:9000"
+    call_timeout_ms: 2000
+    retry_max_attempts: 3
+    retry_backoff_ms: 200
+    meter_values_interval_s: 2
+    meter_value_wh_increment: 250
+    measurand: "Energy.Active.Import.Register"
+
+vcn_cohort:
+  count: 1
+  config:
+    load_type: "flexible"
+    max_power_kw: 150
+
+timeline:
+  - offset_ms: 0
+    action: program.enroll
+    target: all
+    description: "VCN enrolls in the control program"
+
+  - offset_ms: 1000
+    action: control.session.start
+    target: all
+    description: "Start the charging session"
+
+  # Run the session for about 8 seconds to allow multiple MeterValues sends
+  - offset_ms: 9000
+    action: control.session.stop
+    target: all
+    description: "Stop the charging session"
+
+  - offset_ms: 11000
+    action: program.unenroll
+    target: all
+    description: "Unenroll after stopping the session"
+
+assertions:
+  timing_fidelity:
+    p95_threshold_ms: 50
+    max_threshold_ms: 100

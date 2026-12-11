@@ -1,0 +1,147 @@
+# Copyright (c) 2026 UChicago Argonne, LLC. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# See the LICENSE file in the repository root for the full license text.
+
+# Phase 18 HARDEN-02 — EC2 tuning overlay for the CitrineOS+Opti-VGI stack.
+#
+# Layered THIRD on top of the base and Opti-VGI overlay via:
+#
+#   docker compose -p vcn-bench \
+#     -f tools/internal/docker-compose.citrineos.yml \
+#     -f tools/internal/docker-compose.optivgi-overlay.yml \
+#     -f tools/internal/docker-compose.ec2-hardening.yml \
+#     up -d --wait
+#
+# EC2-ONLY — DO NOT use in tools/internal/local-stack-up.sh.
+# This overlay applies HARDEN-02 tuning for the m6i.2xlarge EC2 target only.
+# The local workflow is intentionally unaffected.
+#
+# Decisions: D-12 (HARDEN-02 three tuning categories), D-09 (m6i.2xlarge target).
+# Reference: .planning/phases/18-ec2-provisioning-opti-vgi-citrineos-hardening/18-RESEARCH.md
+#            §"HARDEN-02 Tuning Values" — derivations for all three categories.
+#
+# Compose merge semantics: last-file-wins for environment vars and volumes.
+# [Cited: docs.docker.com/compose/how-tos/multiple-compose-files/merge/]
+# This overlay's entries OVERRIDE both base compose and optivgi-overlay entries.
+#
+# Services covered (HARDEN-02 scope ONLY — do NOT add opti-vgi, hasura-init,
+# simulator, minio, minio-init, graphql-engine, operator-ui here; the Phase 17
+# overlay owns those):
+#   1. citrineos  — Node.js memory ceiling (NODE_OPTIONS + container memory limit)
+#   2. rabbitmq   — ERL_ARGS process limit + rabbitmq.conf volume + ulimits
+#   3. postgresql — max_connections + shared_buffers + work_mem at server start
+
+x-log-opts: &log-opts
+  logging:
+    driver: json-file
+    options:
+      max-size: "100m"
+      max-file: "3"
+
+services:
+
+  # ────────────────────────────────────────────────────────────────────────────
+  # citrineos — Node.js memory ceiling (HARDEN-02 category: CitrineOS Node)
+  #
+  # Without NODE_OPTIONS, V8's default heap limit is ~1.5 GB — CitrineOS will
+  # silently OOM-kill before reaching ~200 concurrent OCPP connections.
+  # On m6i.2xlarge (32 GB), we allocate 8 GB for the CitrineOS V8 heap.
+  # Container memory limit is set 2 GB above the heap to absorb native heap,
+  # node Buffers, and V8 overhead that live outside the managed heap.
+  #
+  # Source: 18-RESEARCH.md §"Node.js Memory Ceiling" (D-12)
+  # ────────────────────────────────────────────────────────────────────────────
+  citrineos:
+    <<: *log-opts
+    environment:
+      NODE_OPTIONS: "--max-old-space-size=8192"  # 8 GB V8 heap; cited in RESEARCH.md
+      # Phase 20 SCALE-FIX: raise Sequelize DB connection pool from default=5 to 50.
+      # Default pool=5 serializes 999 concurrent StopTransaction DB ops (~0.38s/each = ~380s).
+      # With pool=50: 999 StopTx served in ~20 batches × ~30ms = ~600ms. Wall-clock: 9.3min → ~3min.
+      # Env var prefix: BOOTSTRAP_CITRINEOS_ + database_pool_max.toUpperCase() — see bootstrap.config.js:118.
+      # PG max_connections=200 (HARDEN-02): 50 Sequelize + 50 Hasura + 5 Opti-VGI + overhead = ~115, safe.
+      BOOTSTRAP_CITRINEOS_DATABASE_POOL_MAX: "50"
+    deploy:
+      resources:
+        limits:
+          memory: "10g"  # 10 GB container limit = 8 GB heap + 2 GB native overhead
+
+  # ────────────────────────────────────────────────────────────────────────────
+  # rabbitmq — ERL_ARGS + rabbitmq.conf volume + file descriptor ulimits
+  #            (HARDEN-02 category: RabbitMQ)
+  #
+  # RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS "+P 2000000": raises the Erlang process
+  # table limit from the default (262144) to 2M — required for 1000-VCN AMQP
+  # connection load. Source: rabbitmq.com/docs/runtime (D-12)
+  #
+  # rabbitmq.conf fragment: mounted read-only from tools/internal/ec2-rabbitmq.conf
+  # (relative path — Compose resolves from this file's directory, i.e. tools/).
+  # Sets heartbeat=30, channel_max=16, tcp tuning, consumer_timeout.
+  # Source: rabbitmq.com/docs/networking, rabbitmq.com/docs/heartbeats (D-12)
+  #
+  # ulimits.nofile: RabbitMQ production checklist requires ≥50K open file
+  # descriptors. Docker defaults to 1024 which is insufficient at 1000 VCNs
+  # (each AMQP connection consumes 2–4 file descriptors).
+  # Source: rabbitmq.com/docs/production-checklist (D-12)
+  # ────────────────────────────────────────────────────────────────────────────
+  rabbitmq:
+    <<: *log-opts
+    environment:
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "+P 2000000"  # Erlang process limit
+    volumes:
+      - ./ec2-rabbitmq.conf:/etc/rabbitmq/conf.d/99-vcn-bench.conf:ro
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+
+  # ────────────────────────────────────────────────────────────────────────────
+  # postgresql — max_connections + shared_buffers + work_mem
+  #             (HARDEN-02 category: Postgres connection pool)
+  #
+  # max_connections=200: covers CitrineOS Sequelize pool (~20 at 1000 VCNs),
+  # Hasura GraphQL Engine (pool 50), Opti-VGI psycopg2 (1–5), superuser
+  # reserved (3), admin/debug (10) — with 2× headroom.
+  # Note: max_connections can ONLY be set at server start, not via reload.
+  # The `command:` key overrides the default postgres entrypoint with explicit
+  # configuration flags — consistent with the pattern used by the base image.
+  # Source: 18-RESEARCH.md §"Postgres Connection Pool Sizing" (D-12)
+  # Source: postgresql.org/docs/current/runtime-config-connection.html
+  #
+  # shared_buffers=512MB: ~1/6 of available RAM for buffer pool (pgdocs recommend
+  # 25% of system RAM; 512MB is conservative for a 32 GB instance shared with
+  # CitrineOS + RabbitMQ + Opti-VGI).
+  # Source: 18-RESEARCH.md §"Postgres Connection Pool Sizing" (D-12)
+  #
+  # work_mem=4MB: per-sort/hash operation limit; default 4MB is appropriate;
+  # explicit setting ensures it is not affected by any image default change.
+  # ────────────────────────────────────────────────────────────────────────────
+  postgresql:
+    <<: *log-opts
+    command: >
+      postgres
+      -c max_connections=200
+      -c shared_buffers=512MB
+      -c work_mem=4MB
+
+# ────────────────────────────────────────────────────────────────────────────
+# Single-invocation merge pattern (three-file): `docker compose -f base
+# -f optivgi-overlay -f ec2-hardening up` merges all three files into ONE
+# project, so Compose creates ONE network. The network definition here must
+# match the base and optivgi-overlay by explicit `name:` so all three
+# declarations collapse into a single network on creation.
+#
+# The `external` flag is INTENTIONALLY OMITTED here (Pitfall 4 from 18-RESEARCH.md):
+# Marking the network external would tell Compose the network is pre-created;
+# with a single-shot three-file `up` invocation the network does NOT pre-exist
+# and Compose errors with "network vcn-bench-citrineos-net declared as external,
+# but could not be found" before any service starts.
+#
+# Same no-external pattern as tools/internal/docker-compose.optivgi-overlay.yml (Phase 17
+# deviation #5 — see 17-02-SUMMARY.md for rationale).
+# ────────────────────────────────────────────────────────────────────────────
+networks:
+  citrineos-net:
+    name: vcn-bench-citrineos-net  # Match-by-explicit-name: merges with base +
+                                # optivgi-overlay declarations into ONE network.
+                                # No external flag (Pitfall 4 — see comment block above).

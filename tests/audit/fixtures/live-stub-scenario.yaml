@@ -1,0 +1,33 @@
+# Copyright (c) 2026 UChicago Argonne, LLC. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# See the LICENSE file in the repository root for the full license text.
+
+name: audit_live_scenario
+version: "1.0.0"
+description: Live-state fixture for the Phase 49 audit (49-11-PLAN.md Task 1) — a 4-VCN
+  run whose sessions last long enough (90s) to observe the live dashboard and cancel it
+  before the scenario ends on its own at 95s.
+
+vcn_cohort:
+  count: 4
+  config:
+    load_type: "flexible"
+    max_power_kw: 50
+
+model:
+  nominal_voltage_v: 240
+
+generators:
+  - type: program_enroll_all
+    at_ms: 0
+    target: all
+
+  - type: staggered_control_sessions
+    target: all
+    start_offsets_ms: [100, 200, 300, 400]
+    stop_offsets_ms: [90000, 90000, 90000, 90000]
+    session_id_prefix: "audit_live_"
+
+  - type: program_unenroll_all
+    at_ms: 95000
+    target: all

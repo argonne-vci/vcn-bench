@@ -1,0 +1,49 @@
+{
+  // Wide type-check gate. `tsconfig.json` is the *editor/build* view: it covers
+  // client/shared/server and deliberately excludes tests. That left 13 tracked
+  // non-test files and all 88 test files unchecked by `npm run check`, which is
+  // how a 892-LOC tools/audit_exporter.ts shipped with no type gate at all
+  // (F035).
+  //
+  // This config checks everything in the repo instead. It is type-check only —
+  // it emits nothing and is not used for building or bundling.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // The base config points this at node_modules/typescript/tsbuildinfo, which
+    // the two configs would otherwise fight over and invalidate on every run.
+    "tsBuildInfoFile": "./node_modules/.cache/tsbuildinfo.check"
+  },
+  "include": [
+    "client/src/**/*",
+    "shared/**/*",
+    "server/**/*",
+    "adapters/**/*",
+    "metrics/**/*",
+    "scenario/**/*",
+    "scenarios/**/*",
+    "core/**/*",
+    "vcn_runtime/**/*",
+    "telemetry/**/*",
+    "audit/**/*",
+    "script/**/*",
+    "tests/**/*",
+    "tools/**/*.ts",
+    "*.config.ts",
+    "drizzle.config.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "build",
+    "dist",
+    "builds",
+    "vendor",
+    // Gitignored third-party tree — not our source, and the source of ~36
+    // phantom env vars and every TODO hit in a naive repo-wide grep.
+    "tools/citrineos-operator-ui",
+    // Untracked scratch files. They are not in the repository, so CI would not
+    // see them anyway; excluding them keeps local and CI results identical.
+    // If any of them is promoted to tracked tooling, delete its line here.
+    "tools/recompute-scorecard.mts",
+    "tools/seed-migrations.mjs"
+  ]
+}

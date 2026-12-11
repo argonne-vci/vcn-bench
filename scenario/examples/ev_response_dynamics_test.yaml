@@ -1,0 +1,62 @@
+# Copyright (c) 2026 UChicago Argonne, LLC. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# See the LICENSE file in the repository root for the full license text.
+
+name: "EV Response Dynamics E2E Test"
+version: "1.0.0"
+description: >
+  E2E test for VCN response latency and asymmetric ramps using real EV model physics.
+  Mock CSMS sends multi-period SetChargingProfile with power transitions at 15s, 35s, 55s, 75s.
+  MeterValues captured at 2s intervals to visualize response dynamics:
+  - Response latency (~0.8s for Bolt model)
+  - Asymmetric ramp rates: 3.1 A/s up (slow), 28.73 A/s down (fast)
+
+adapter:
+  type: "ocpp16j"
+  options:
+    cbid_prefix: "DYNAMICS"
+    csms_url: "ws://localhost:9000"
+    call_timeout_ms: 10000
+    # Fast MeterValues interval to capture response dynamics
+    meter_values_interval_s: 1
+    meter_value_wh_increment: 25
+    voltage_v: 240
+    phases: 1
+
+vcn_cohort:
+  count: 1
+  config:
+    load_type: "flexible"
+    max_power_kw: 7.68
+    # Use slower ramp rate so VCN itself doesn't mask the EV physics
+    rampRateKwPerSecond: 100
+
+generators:
+  - type: program_enroll_all
+    at_ms: 0
+
+  - type: staggered_control_sessions
+    target: all
+    start_offsets_ms: [2000]
+    stop_offsets_ms: [95000]
+    session_id_prefix: "dynamics_"
+
+  # EV charge profile provides Bolt model params for response latency + asymmetric ramps
+  # The CSMS controls power via SetChargingProfile, not the scenario setpoints
+  # Use minimal SOC delta (0.1%) so energy-gate doesn't extend the session significantly
+  - type: ev_charge_profile
+    target: all
+    ev_model: "Bolt"
+    evse_type: "L2-240-32"
+    initial_soc: 0.50
+    target_soc: 0.501
+    sample_interval_ms: 30000
+    session_duration_ms: 90000
+    base_offset_ms: 2000
+
+  - type: program_unenroll_all
+    at_ms: 100000
+
+assertions:
+  timing_fidelity:
+    p95_error_ms_threshold: 5000

@@ -1,0 +1,53 @@
+[project]
+name = "vcn-bench"
+version = "0.1.0"
+description = "Python tooling for VCN Bench: load-model parameter fitting and validation (EV models in this release), plus the Opti-VGI site-limit sidecar."
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+
+[project.urls]
+Repository = "https://github.com/argonne-vci/vcn-bench"
+
+# F031 — these are the packages OUR OWN tools import. Scope is deliberately
+# narrow; see the exclusions below, which are the part that is easy to get
+# wrong.
+#
+# Needed by, and verified against, the two commands the README documents:
+#   python3 tools/validate_ev_models.py --verbose --plot
+#   python3 tools/ev_model_validation_e2e.py --all --plot --verbose
+# plus tools/ev_physics_simulation_test.py (matplotlib only).
+#
+# NOT declared, on purpose:
+#   ocpp, pika, psycopg2, pulp, tomli, websockets
+#     — imported only by vendor/opti-vgi/**, which ships its own
+#       requirements.txt files and runs from its own image.
+#   flask
+#     — tools/optivgi-sidecar/app.py runs in its own container;
+#       tools/optivgi-sidecar/Dockerfile does `pip install flask` itself.
+#       It IS in the dev group below, because test_app.py imports app.py and
+#       those tests run on a developer's machine, not in that image.
+#   requests, python-dotenv
+#     — imported only by tools/optivgi_app_override.py, which is never run
+#       from this project's environment: docker-compose.optivgi-overlay.yml:185
+#       bind-mounts it over /usr/src/app/app.py inside the opti-vgi container,
+#       whose image already provides them (along with the `optivgi` package
+#       itself, which is not installable from here at all).
+#
+# REMOVED: pyyaml, which was the ONLY thing this file declared. No tracked
+# Python imports it — tools/ev_model_validation_e2e.py writes YAML as plain
+# text via write_text(). The one declared dependency was the one nothing used,
+# while the three the README needs were missing.
+dependencies = [
+    "matplotlib>=3.8",
+    "numpy>=1.26",
+    "pandas>=2.0",
+]
+
+[dependency-groups]
+dev = [
+    # tools/optivgi-sidecar/test_app.py — pytest runs it, and importing the
+    # module under test pulls in flask.
+    "flask>=3.0",
+    "pytest>=8.0",
+]

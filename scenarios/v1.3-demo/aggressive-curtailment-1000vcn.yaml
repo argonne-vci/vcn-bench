@@ -1,0 +1,83 @@
+# Copyright (c) 2026 UChicago Argonne, LLC. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# See the LICENSE file in the repository root for the full license text.
+
+name: aggressive_curtailment_1000vcn
+version: "1.0.0"
+concurrency: 4
+description: >
+  Phase 19 DEMO-01 -- Aggressive curtailment scenario for 1000 VCNs.
+  Site cap: 2,520 kW (35% of 7,200 kW peak fleet demand).
+  Aggregate uncurtailed demand: 1000 x Volkswagen_ID4_2023 @ ~7.68 kW = 7,680 kW.
+  Oversubscription ratio: 3.05x cap. Duration: 10 min steady-state charging.
+  Maximum stress -- Opti-VGI issues SetChargingProfile to reduce per-EV
+  allocation from ~7.68 kW to ~2.52 kW (33% of max) to stay within cap.
+  verify.py PASS criteria: >=1 SCP received AND aggregate dispatched <= 2,520 kW.
+
+  Real-world boot sequence: VCNs boot and send BootNotification staggered over
+  30s (t=0..30s), then all VCNs are online (heartbeating) before any charging
+  begins. Vehicles plug in staggered over 10 min starting at t=60s (t=60..660s).
+  CitrineOS processes ~100 StartTransactions/min — spreading over 10 min matches
+  that throughput so all 1000 sessions activate cleanly without queue backpressure.
+  Last session starts at t=660s, runs 10 min, stops at t=1260s. Unenroll at t=1320s.
+  Total run time: ~22 min.
+
+  IMPORTANT -- csms_url is a PLACEHOLDER: always override with --csms ws://<EC2-IP>:8092
+  on the CLI when running against EC2. EC2 Elastic IP: REPLACE_WITH_EC2_IP.
+  A run without --csms override will fail with ECONNREFUSED.
+
+time:
+  mode: real_time
+  speed: 1
+
+adapter:
+  type: "ocpp16j"
+  options:
+    cbid_prefix: "VCN-BENCH"
+    csms_url: "ws://REPLACE_WITH_EC2_IP:8092"
+    call_timeout_ms: 30000
+    idTag: "VCN-BENCH_TAG_001"
+    perVcnIdTag: true
+    skipScpWait: true
+    voltage_v: 240
+    phases: 1
+    charge_point_vendor: "VCN-BENCH"
+    charge_point_model: "VCN_ScaleDemo"
+
+vcn_cohort:
+  count: 1000
+
+generators:
+  # Phase 1: Stations boot and join the OCPP network staggered over 30s.
+  # BootNotification + StatusNotification(Available) + heartbeat starts.
+  # All 1000 VCNs are online and idle before any charging begins.
+  - type: staggered_enroll_all
+    enroll_window_ms: 0
+
+  # Phase 2: Vehicles plug in staggered over 10 min starting at t=60s.
+  # CitrineOS processes ~100 StartTransactions/min — 10 min window accommodates
+  # all 1000 sessions without AMQP queue backpressure or degraded throughput.
+  # Each session runs 10 min. Last session starts t=660s, stops t=1260s.
+  - type: staggered_control_sessions
+    target: all
+    start_window_ms: [60000, 660000]
+    stop_window_ms: [660000, 1260000]
+    session_id_prefix: "demo_"
+
+  - type: ev_charge_profile
+    target: all
+    ev_model: "Volkswagen_ID4_2023"
+    evse_type: "L2-240-32"
+    initial_soc: 0.20
+    target_soc: 0.80
+    sample_interval_ms: 10000
+    session_duration_ms: 600000
+    base_offset_ms: 60000
+
+  - type: program_unenroll_all
+    at_ms: 1320000
+
+assertions:
+  timing_fidelity:
+    p95_threshold_ms: 5000
+    max_threshold_ms: 15000

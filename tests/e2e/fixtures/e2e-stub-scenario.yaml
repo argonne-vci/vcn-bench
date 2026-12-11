@@ -1,0 +1,31 @@
+# Copyright (c) 2026 UChicago Argonne, LLC. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# See the LICENSE file in the repository root for the full license text.
+
+name: e2e_fixture_scenario
+version: "1.0.0"
+description: Throwaway fixture for the five-screen e2e suite — never hand-edited.
+
+vcn_cohort:
+  count: 2
+  config:
+    load_type: "flexible"
+    max_power_kw: 50
+
+model:
+  nominal_voltage_v: 240
+
+generators:
+  - type: program_enroll_all
+    at_ms: 0
+    target: all
+
+  - type: staggered_control_sessions
+    target: all
+    start_offsets_ms: [100, 200]
+    stop_offsets_ms: [600, 700]
+    session_id_prefix: "e2e_"
+
+  - type: program_unenroll_all
+    at_ms: 800
+    target: all

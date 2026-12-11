@@ -1,0 +1,109 @@
+node_modules
+dist
+.DS_Store
+server/public
+vite.config.ts.*
+*.tar.gz
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local env files and secrets
+.env
+.env.*
+# Exception: the committed template of variable names + placeholder values.
+# Contains no real values — see the header in the file itself.
+!.env.example
+
+# Third-party material that must NOT be published: partner API references, partner
+# credentials, per-charger passwords. A stable in-repo path so planning documents can
+# cite a durable location instead of someone's Downloads folder.
+#
+# Deliberately NOT `vendor/` — that directory holds the tracked Opti-VGI source mirror
+# (84 published files), so ignoring it wholesale would read as "vendor/ is safe for
+# secrets" when it is the opposite. Only this subdirectory is private.
+vendor/private/
+*.pem
+*.key
+
+# Generated audit pack at the repo root (output of audit/builder.js).
+# The builder copies the whole metrics/ dir into each pack for provenance, so this
+# tree contains *copies* of metrics sources and .test.ts files. They are artifacts,
+# not source: vitest's include globs correctly skip them. Ignoring keeps them out of
+# git status, grep results, and test-file counts. Per-run packs live in runs/<id>/.
+/audit_pack/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# VCN-BENCH generated run artifacts
+runs/
+!runs/.gitkeep
+!runs/README.md
+
+# Local sandbox/agent state
+.local/
+
+# Build and cache artifacts
+builds/
+cache/
+
+# CitrineOS operator UI (built from source, not tracked)
+tools/citrineos-operator-ui/
+tools/hasura-metadata/
+
+# Editor
+.vscode/
+.idea/
+
+# Local AI-assistant settings/config, if you use one — local-only, never tracked.
+.claude/
+
+# Local UAT / debugging artifacts
+e2e-screenshots/
+tools/uat*-repro.mjs
+
+# Playwright runtime artifacts (Plan 15-12)
+test-results/
+playwright-report/
+playwright/.cache/
+
+# Automated web app audit reports (Phase 46) — dated, throwaway, never committed
+audit-reports/
+
+# Audit throwaway session storageState (Phase 46) — never committed even though
+# the account is throwaway; the file carries a live session cookie.
+playwright/.auth/
+
+# Generated run artifacts that have previously landed at the repo root or in
+# source dirs (a run executed with `--out .`).
+/audit_pack.zip
+/resolved_scenario.json
+/run_manifest.json
+/metrics/*.json
+/telemetry/events.jsonl
+
+# Demo run output (multi-GB).
+demo-run-*/
+
+# EC2 teardown snapshots and generated EV model plots
+ec2-snapshots/
+tools/plots/
+
+# Local AI-assistant tool config, not project source.
+AGENTS.md
+.agents/
+.codex/
+
+qa/

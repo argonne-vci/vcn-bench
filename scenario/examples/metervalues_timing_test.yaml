@@ -1,0 +1,63 @@
+# Copyright (c) 2026 UChicago Argonne, LLC. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# See the LICENSE file in the repository root for the full license text.
+
+name: metervalues_timing_test
+version: "1.0.0"
+description: >
+  Focused MeterValues determinism and timing accuracy test. Runs against a
+  local mock CSMS with fast 2s intervals to verify:
+  (1) MeterValues fire at consistent intervals (drift correction)
+  (2) Energy accumulation is deterministic across runs
+  (3) Power values correctly reflect SetChargingProfile envelopes
+  (4) No duplicate/overlapping MeterValues loops
+
+adapter:
+  type: "ocpp16j"
+  options:
+    cbid_prefix: "MVTEST"
+    csms_url: "ws://localhost:9000"
+    call_timeout_ms: 10000
+
+    # Fast interval to generate many samples for timing analysis
+    meter_values_interval_s: 2
+    meter_value_wh_increment: 250
+    voltage_v: 240
+    phases: 1
+
+vcn_cohort:
+  count: 3
+  config:
+    load_type: "flexible"
+    max_power_kw: 7.68
+
+generators:
+  - type: program_enroll_all
+    at_ms: 0
+
+  # Staggered starts to verify independent MeterValues loops per VCN
+  - type: staggered_control_sessions
+    target: all
+    start_offsets_ms: [1000, 2000, 3000]
+    stop_offsets_ms: [61000, 62000, 63000]
+    session_id_prefix: "mv_timing_"
+
+  # EV physics for realistic power values
+  - type: ev_charge_profile
+    target: all
+    ev_model: "Bolt"
+    evse_type: "L2-240-32"
+    initial_soc: 0.50
+    target_soc: 0.52
+    sample_interval_ms: 20000
+    session_duration_ms: 60000
+    base_offset_ms: 1000
+
+  - type: program_unenroll_all
+    at_ms: 70000
+
+assertions:
+  timing_fidelity:
+    # Tight thresholds: MeterValues should fire within 50ms of expected time
+    p95_threshold_ms: 50
+    max_threshold_ms: 100

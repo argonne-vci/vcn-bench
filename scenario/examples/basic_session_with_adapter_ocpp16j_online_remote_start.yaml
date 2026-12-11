@@ -1,0 +1,52 @@
+# Copyright (c) 2026 UChicago Argonne, LLC. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# See the LICENSE file in the repository root for the full license text.
+
+name: basic_session_with_adapter_ocpp16j_online_remote_start
+version: "1.0.0"
+description: >
+  Basic control session using the OCPP 1.6J adapter in online mode where
+  the CSMS initiates a RemoteStartTransaction. The VCN enrolls at the
+  beginning, waits for the remote start command from the CSMS to trigger
+  a charging session, then stops the session and unenrolls. This template
+  is used to validate inbound remote start handling and smart charging logic.
+
+adapter:
+  type: "ocpp16j"
+  options:
+    cbid_prefix: "VCN-BENCH"
+    csms_url: "ws://localhost:9000"
+    call_timeout_ms: 10000
+    apply_smart_charging: true
+
+vcn_cohort:
+  count: 1
+  config:
+    load_type: "flexible"
+    max_power_kw: 150
+
+# Explicit timeline instead of generators. RemoteStartTransaction is
+# issued by the mock CSMS; no control.session.start action is scheduled.
+timeline:
+  - offset_ms: 0
+    action: program.enroll
+    target: all
+    description: "VCN enrolls in the control program"
+
+  # Allow sufficient time for the CSMS to send RemoteStartTransaction and
+  # for the adapter to complete the start sequence (BootNotification,
+  # StatusNotification, Authorize, StartTransaction, StatusNotification).
+  - offset_ms: 8000
+    action: control.session.stop
+    target: all
+    description: "Stop the session after remote start"
+
+  - offset_ms: 10000
+    action: program.unenroll
+    target: all
+    description: "Unenroll after stopping the session"
+
+assertions:
+  timing_fidelity:
+    p95_threshold_ms: 50
+    max_threshold_ms: 100

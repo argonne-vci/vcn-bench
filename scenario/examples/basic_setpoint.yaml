@@ -1,0 +1,49 @@
+# Copyright (c) 2026 UChicago Argonne, LLC. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# See the LICENSE file in the repository root for the full license text.
+
+name: basic_setpoint
+description: Basic setpoint control scenario with power tracking
+
+vcn_cohort:
+  count: 2
+  config:
+    rampRateKwPerSecond: 100
+    measurementNoiseKw: 0
+
+model:
+  sample_interval_ms: 50
+
+time:
+  mode: real_time
+  speed: 1
+
+assertions:
+  timing:
+    max_error_ms: 50
+  tracking:
+    max_deviation_kw: 100.0
+
+generators:
+  - type: program_enroll_all
+    at_ms: 0
+    description: Enroll all VCNs
+
+  - type: staggered_control_sessions
+    target: all
+    start_offsets_ms: [100, 100]
+    stop_offsets_ms: [900, 900]
+
+  - type: setpoint_sequence
+    target: all
+    setpoints:
+      - at_ms: 150
+        setpoint_kw: 50
+      - at_ms: 400
+        setpoint_kw: 100
+      - at_ms: 650
+        setpoint_kw: 20
+
+  - type: program_unenroll_all
+    at_ms: 1000
+    description: Unenroll all VCNs

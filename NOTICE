@@ -1,0 +1,45 @@
+VCN Bench — Real-Time Flexible Load Validation Platform
+Copyright (c) UChicago Argonne, LLC
+
+Licensed under the Apache License, Version 2.0. See the LICENSE file in the
+repository root for the full text.
+
+================================================================================
+Third-party components redistributed in this repository
+================================================================================
+
+--------------------------------------------------------------------------------
+Opti-VGI
+--------------------------------------------------------------------------------
+
+Location in this repository:  vendor/opti-vgi/
+Full license text:            vendor/opti-vgi/LICENSE
+License:                      Apache License, Version 2.0
+Copyright:                    Copyright (c) 2025 UChicago Argonne, LLC
+                              All rights reserved.
+
+Opti-VGI is redistributed here in source form (83 files) and is NOT a git
+submodule — see vendor/opti-vgi-PIN.md for how the pin is maintained.
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+these files except in compliance with the License. You may obtain a copy of the
+License at:
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed
+under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
+CONDITIONS OF ANY KIND, either express or implied. See the License for the
+specific language governing permissions and limitations under the License.
+
+No modifications notice: any local changes to the vendored tree are recorded in
+vendor/opti-vgi-PIN.md rather than inline, so the vendored files match upstream
+at the pinned revision.
+
+================================================================================
+
+This NOTICE file is required by Section 4(d) of the Apache License, Version 2.0,
+which obliges a redistributor to carry the attribution notices of the works it
+redistributes. It is not a list of dependencies: npm and PyPI packages are
+declared in package.json and pyproject.toml and are installed by the consumer,
+not redistributed here.

@@ -1,0 +1,70 @@
+# Copyright (c) 2026 UChicago Argonne, LLC. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# See the LICENSE file in the repository root for the full license text.
+
+name: Basic Envelope Control
+version: 1.0.0
+description: >
+  Demonstrates envelope-based control with clamping behavior.
+  Sets an envelope of 20-80kW, then issues a setpoint of 120kW
+  which gets clamped to the envelope bounds.
+
+vcn_cohort:
+  count: 2
+  config:
+    rampRateKwPerSecond: 100
+    measurementNoiseKw: 0
+
+time:
+  mode: real_time
+  speed: 1
+
+model:
+  sample_interval_ms: 50
+
+assertions:
+  timing:
+    max_error_ms: 50
+  tracking:
+    max_deviation_kw: 100.0
+    envelope_violation:
+      max_violation_kw: 20.0
+      max_violation_duration_s: 1.0
+
+generators:
+  - type: program_enroll_all
+    at_ms: 0
+
+timeline:
+  - offset_ms: 100
+    action: control.session.start
+    target: all
+    params:
+      session_id: sess_env
+  
+  - offset_ms: 200
+    action: control.envelope
+    target: all
+    params:
+      min_kw: 20
+      max_kw: 80
+  
+  - offset_ms: 400
+    action: control.setpoint
+    target: all
+    params:
+      setpoint_kw: 120
+  
+  - offset_ms: 700
+    action: control.setpoint
+    target: all
+    params:
+      setpoint_kw: 50
+  
+  - offset_ms: 900
+    action: control.session.stop
+    target: all
+
+  - offset_ms: 1000
+    action: program.unenroll
+    target: all

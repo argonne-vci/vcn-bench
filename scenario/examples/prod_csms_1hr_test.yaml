@@ -1,0 +1,77 @@
+# Copyright (c) 2026 UChicago Argonne, LLC. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# See the LICENSE file in the repository root for the full license text.
+
+name: prod_csms_1hr_test
+version: "1.0.0"
+description: >
+  1-hour production CSMS soak test. Runs a single VCN through a full charge
+  session with 30s MeterValues to verify long-running deterministic energy
+  accumulation, envelope transitions, and protocol conformance over an
+  extended period. Expects the CSMS to send SetChargingProfile during the
+  session; MeterValues should track the envelope accurately.
+
+adapter:
+  type: "ocpp16j"
+  options:
+    # Exact chargeBoxIdentity — must match a registered charger in the CSMS
+    charge_box_identity: "REPLACE_WITH_YOUR_CHARGE_BOX_ID"
+
+    # Your CSMS endpoint. WSS = secure WebSocket; ws:// is fine for a local stack.
+    csms_url: "wss://REPLACE_WITH_YOUR_CSMS_HOST:8890"
+
+    # Timeouts and reliability
+    call_timeout_ms: 30000
+    retry_max_attempts: 3
+    retry_backoff_ms: 1000
+
+    # MeterValues: 30s standard production interval
+    meter_values_interval_s: 30
+    voltage_v: 240
+    phases: 1
+
+    # Authorization
+    idTag: "EVREST12345"
+
+    # Charge point info for BootNotification
+    charge_point_vendor: "VCN-BENCH"
+    charge_point_model: "VCN_Test"
+
+    # Heartbeat every 60s to maintain connection over 1hr
+    heartbeat_interval_s: 60
+
+vcn_cohort:
+  count: 1
+  config:
+    load_type: "flexible"
+    max_power_kw: 7.68            # 240V x 32A = 7.68kW
+
+generators:
+  - type: program_enroll_all
+    at_ms: 0
+
+  # 1-hour session: start at 10s, stop at 3610s
+  - type: staggered_control_sessions
+    target: all
+    start_offsets_ms: [10000]
+    stop_offsets_ms: [3610000]
+    session_id_prefix: "soak_"
+
+  # EV charge profile: Bolt model, 20%->60% SOC over ~1hr on L2
+  - type: ev_charge_profile
+    target: all
+    ev_model: "Bolt"
+    evse_type: "L2-240-32"
+    initial_soc: 0.20
+    target_soc: 0.60              # ~26kWh delta on 65kWh battery = ~1hr at 7.68kW
+    sample_interval_ms: 60000     # Update setpoint every 60s
+    session_duration_ms: 3600000  # 1 hour
+    base_offset_ms: 10000
+
+  - type: program_unenroll_all
+    at_ms: 3680000                # 1hr + 80s buffer
+
+assertions:
+  timing_fidelity:
+    p95_threshold_ms: 5000
+    max_threshold_ms: 10000

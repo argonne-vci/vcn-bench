@@ -1,0 +1,73 @@
+# Copyright (c) 2026 UChicago Argonne, LLC. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# See the LICENSE file in the repository root for the full license text.
+
+name: smoke_test_20vcn
+version: "1.0.0"
+description: >
+  EC2 smoke test — 20 VCNs, 5-minute sessions.
+  Used to verify the EC2 stack is healthy before a full 1000-VCN demo run.
+
+  Pair with: bash tools/optivgi-register-vcns.sh --vcn-count 20 --seed 12345
+    --site-cap-kw 100 --ec2 --host <EC2-IP> --key-name $EC2_KEY_PEM
+  Then: npx tsx tools/vcn-bench.js run --scenario scenarios/v1.3-demo/smoke-test-20vcn.yaml
+    --csms ws://<EC2-IP>:8092 --out runs/smoke-$(date +%s)
+
+  Aggregate uncurtailed demand: 20 x Volkswagen_ID4_2023 @ ~7.68 kW = 153.6 kW.
+  At 100 kW site cap: Opti-VGI curtails to ~5 kW/VCN. Curtailment must fire.
+  Total run time: ~6 min.
+
+  IMPORTANT -- csms_url is a PLACEHOLDER: always override with --csms ws://<EC2-IP>:8092.
+  EC2 Elastic IP: REPLACE_WITH_EC2_IP.
+
+time:
+  mode: real_time
+  speed: 1
+
+adapter:
+  type: "ocpp16j"
+  options:
+    cbid_prefix: "VCN-BENCH"
+    csms_url: "ws://REPLACE_WITH_EC2_IP:8092"
+    call_timeout_ms: 30000
+    idTag: "VCN-BENCH_TAG_001"
+    perVcnIdTag: true
+    skipScpWait: true
+    voltage_v: 240
+    phases: 1
+    charge_point_vendor: "VCN-BENCH"
+    charge_point_model: "VCN_ScaleDemo"
+
+vcn_cohort:
+  count: 20
+
+generators:
+  # Enroll all 20 VCNs staggered over 10s.
+  - type: staggered_enroll_all
+    enroll_window_ms: [0, 10000]
+
+  # Sessions start 15–30s after run start (after enrollment completes).
+  # Each session runs 5 minutes (300s).
+  - type: staggered_control_sessions
+    target: all
+    start_window_ms: [15000, 30000]
+    stop_window_ms: [315000, 330000]
+    session_id_prefix: "smoke_"
+
+  - type: ev_charge_profile
+    target: all
+    ev_model: "Volkswagen_ID4_2023"
+    evse_type: "L2-240-32"
+    initial_soc: 0.20
+    target_soc: 0.80
+    sample_interval_ms: 10000
+    session_duration_ms: 300000
+    base_offset_ms: 15000
+
+  - type: program_unenroll_all
+    at_ms: 340000
+
+assertions:
+  timing_fidelity:
+    p95_threshold_ms: 5000
+    max_threshold_ms: 15000

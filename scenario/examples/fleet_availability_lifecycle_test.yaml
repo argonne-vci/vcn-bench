@@ -1,0 +1,114 @@
+# Copyright (c) 2026 UChicago Argonne, LLC. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# See the LICENSE file in the repository root for the full license text.
+
+name: "Fleet Availability Lifecycle Test"
+version: "1.0.0"
+description: >
+  Exercises fleet.availability_snapshot telemetry through multiple enroll/unenroll
+  cycles with session starts and setpoint changes between them.
+  Covers metrics: 1.1 (Control Service Uptime), 3.1 (Fleet Availability Rate).
+  Requires mock CSMS: npm run mock:csms
+
+adapter:
+  type: "ocpp16j"
+  options:
+    cbid_prefix: "AVL"
+    csms_url: "ws://localhost:9000"
+    call_timeout_ms: 10000
+    apply_smart_charging: false
+    meter_values_interval_s: 3
+    meter_value_wh_increment: 250
+    voltage_v: 240
+
+vcn_cohort:
+  count: 4
+  config:
+    load_type: "flexible"
+    max_power_kw: 120
+    rampRateKwPerSecond: 40
+
+time:
+
+model:
+  sample_interval_ms: 500
+
+generators:
+  # --- Cycle 1: Enroll, start sessions, apply setpoints, stop, unenroll ---
+  - type: program_enroll_all
+    at_ms: 0
+    description: "Cycle 1: Enroll all 4 VCNs"
+
+  - type: staggered_control_sessions
+    target: all
+    start_offsets_ms: [1000, 1200, 1400, 1600]
+    stop_offsets_ms: [14000, 14500, 15000, 15500]
+    session_id_prefix: "avl1_"
+
+  # Multiple setpoint changes trigger fleet.availability_snapshot each time
+  - type: setpoint_sequence
+    target: all
+    setpoints:
+      - at_ms: 2000
+        setpoint_kw: 60
+      - at_ms: 6000
+        setpoint_kw: 100
+      - at_ms: 10000
+        setpoint_kw: 30
+
+  - type: program_unenroll_all
+    at_ms: 17000
+    description: "Cycle 1: Unenroll all VCNs"
+
+  # --- Cycle 2: Re-enroll, new sessions, different setpoints ---
+  - type: program_enroll_all
+    at_ms: 20000
+    description: "Cycle 2: Re-enroll all 4 VCNs"
+
+  - type: staggered_control_sessions
+    target: all
+    start_offsets_ms: [21000, 21300, 21600, 21900]
+    stop_offsets_ms: [34000, 34500, 35000, 35500]
+    session_id_prefix: "avl2_"
+
+  - type: setpoint_sequence
+    target: all
+    setpoints:
+      - at_ms: 22000
+        setpoint_kw: 80
+      - at_ms: 26000
+        setpoint_kw: 50
+      - at_ms: 30000
+        setpoint_kw: 110
+
+  - type: program_unenroll_all
+    at_ms: 38000
+    description: "Cycle 2: Unenroll all VCNs"
+
+  # --- Cycle 3: Brief third cycle for more snapshots ---
+  - type: program_enroll_all
+    at_ms: 41000
+    description: "Cycle 3: Re-enroll all 4 VCNs"
+
+  - type: staggered_control_sessions
+    target: all
+    start_offsets_ms: [42000, 42200, 42400, 42600]
+    stop_offsets_ms: [50000, 50200, 50400, 50600]
+    session_id_prefix: "avl3_"
+
+  - type: setpoint_sequence
+    target: all
+    setpoints:
+      - at_ms: 43000
+        setpoint_kw: 90
+      - at_ms: 47000
+        setpoint_kw: 20
+
+  - type: program_unenroll_all
+    at_ms: 53000
+    description: "Cycle 3: Final unenroll"
+
+assertions:
+  timing_fidelity:
+    p95_threshold_ms: 5000
+    max_threshold_ms: 10000

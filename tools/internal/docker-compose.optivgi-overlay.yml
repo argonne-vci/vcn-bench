@@ -1,0 +1,258 @@
+# Copyright (c) 2026 UChicago Argonne, LLC. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# See the LICENSE file in the repository root for the full license text.
+
+# Phase 17 LOCAL-01 — Opti-VGI overlay for the CitrineOS base stack.
+#
+# Layered on top of `tools/internal/docker-compose.citrineos.yml` via:
+#
+#   docker compose -p vcn-bench \
+#     -f tools/internal/docker-compose.citrineos.yml \
+#     -f tools/internal/docker-compose.optivgi-overlay.yml \
+#     up -d --wait
+#
+# Decisions: D-02, D-02a, D-04 (30 kW site cap), D-08 (no /health for opti-vgi).
+# Voltage policy: VOLTAGE=240 (North American split-phase — research delta #4).
+#
+# This overlay adds EXACTLY 5 services: minio, minio-init, hasura-init,
+# simulator, opti-vgi.  It MUST NOT redefine any base-stack service
+# (citrineos, postgresql, rabbitmq, graphql-engine, operator-ui) — D-02a.
+#
+# Network: joins the base stack's `vcn-bench-citrineos-net` (declared with
+# explicit `name:` in the base file) via `external: true` — Pitfall 3
+# mitigation so the Compose project prefix never breaks the lookup.
+#
+# Run 1 (Opti-VGI verify.py self-proof):
+#   - `simulator` (restart: "no") drives 6 OPTIVGI-STATION-* over OCPP.
+#   - operator runs `python vendor/opti-vgi/examples/citrineos/verify.py \
+#     --url http://localhost:8090 --limit 30 --voltage 240 --plot`.
+#
+# Run 2 (VCN-BENCH 6-VCN scenario):
+#   - simulator NOT started; operator runs the VCN-BENCH scenario which uses
+#     `VCN-BENCH_TAG_001` (owned by tools/internal/citrineos-init.sh — Pitfall 2).
+
+x-log-opts: &log-opts
+  logging:
+    driver: json-file
+    options:
+      max-size: "100m"
+      max-file: "3"
+
+services:
+  # ────────────────────────────────────────────────────────────────────────
+  # operator-ui — base stack references ./citrineos-operator-ui which is an
+  # untracked working-tree dependency (clone it yourself alongside this repo).
+  # Skip for Phase 17 smoke test: verify.py
+  # + vcn-bench audit do not need the dashboard. Optional convenience service only.
+  # Phase 18 EC2 work decides whether/how to ship it (likely: git submodule).
+  # Reversible: `docker compose --profile disabled up` re-enables.
+  # D-02a evolution: profile-only base-service overrides are permitted by the
+  # Wave-0 test (see tools/internal/docker-compose-overlay.test.ts Test 2 + 17-02-SUMMARY.md
+  # deviation #4 for the rationale).
+  # ────────────────────────────────────────────────────────────────────────
+  operator-ui:
+    profiles: ["disabled"]
+
+  # ────────────────────────────────────────────────────────────────────────
+  # MinIO — S3-compatible object storage for CitrineOS file-access layer.
+  # Port 9000 is NOT published to host by default; research delta #5
+  # documents a common conflict with `npm run mock:csms`.  The
+  # tools/internal/local-stack-up.sh preflight fails fast if :9000 is bound.
+  # ────────────────────────────────────────────────────────────────────────
+  minio:
+    image: minio/minio
+    container_name: optivgi-minio
+    command: server /data
+    <<: *log-opts
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - citrineos-net
+
+  # ────────────────────────────────────────────────────────────────────────
+  # MinIO one-shot alias seeder.  Exits after `mc alias set` completes.
+  # ────────────────────────────────────────────────────────────────────────
+  minio-init:
+    image: minio/mc
+    container_name: optivgi-minio-init
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "mc alias set myminio http://minio:9000 minioadmin minioadmin"
+    restart: "no"
+    networks:
+      - citrineos-net
+
+  # ────────────────────────────────────────────────────────────────────────
+  # Hasura metadata + Opti-VGI-side idTag seeder (one-shot).
+  # SEED_ID_TAGS lists the rfid idTag values that scenarios/default.json
+  # presents at each charging station — NOT the station OCPP identifiers.
+  # Two distinct namespaces: STATION_IDS = OPTIVGI-STATION-NN (OCPP station
+  # identity, ws path); SEED_ID_TAGS = OPTIVGI-NN (rfid tag value sent in
+  # StartTransaction.idTag). Mirrors upstream example.env defaults.
+  # Pitfall 2 — citrineos-init.sh owns VCN-BENCH_TAG_001 separately.
+  # ────────────────────────────────────────────────────────────────────────
+  hasura-init:
+    image: python:3.12-slim
+    container_name: optivgi-hasura-init
+    depends_on:
+      graphql-engine:
+        condition: service_healthy
+    environment:
+      HASURA_GRAPHQL_ENDPOINT: "http://graphql-engine:8080"
+      SEED_ID_TAGS: "OPTIVGI-01,OPTIVGI-02,OPTIVGI-03,OPTIVGI-04,OPTIVGI-05,OPTIVGI-06"
+    volumes:
+      - ../vendor/opti-vgi/examples/citrineos/hasura:/hasura:ro
+    entrypoint: ["python3", "/hasura/init-metadata.py"]
+    restart: "no"
+    networks:
+      - citrineos-net
+
+  # ────────────────────────────────────────────────────────────────────────
+  # Bundled 6-EV OCPP simulator used by Run 1.  restart: "no" so the
+  # container exits after the scenario and does NOT linger into Run 2
+  # (Pitfall 6 — concurrent simulator + VCN-BENCH runs muddy attribution).
+  # ────────────────────────────────────────────────────────────────────────
+  simulator:
+    build:
+      context: ../vendor/opti-vgi/examples/citrineos/simulator
+      dockerfile: Dockerfile
+    container_name: optivgi-simulator
+    <<: *log-opts
+    depends_on:
+      citrineos:
+        condition: service_healthy
+    environment:
+      CITRINEOS_WS_URL: "ws://citrineos:8092"
+      STATION_IDS: "OPTIVGI-STATION-01,OPTIVGI-STATION-02,OPTIVGI-STATION-03,OPTIVGI-STATION-04,OPTIVGI-STATION-05,OPTIVGI-STATION-06"
+      CONNECTORS_PER_STATION: "2"
+      METER_VALUES_INTERVAL: "10"
+      SCENARIO_FILE: "scenarios/default.json"
+    volumes:
+      - ../vendor/opti-vgi/examples/citrineos/simulator/scenarios:/usr/src/app/scenarios:ro
+    restart: "no"
+    networks:
+      - citrineos-net
+
+  # ────────────────────────────────────────────────────────────────────────
+  # Phase 31: Opti-VGI Site Limit Sidecar.
+  # Always-on Flask service that holds the time-varying site power limit
+  # schedule pushed by VCN-BENCH bridge.ts before each run.
+  # LoggingTranslation.get_peak_power_demand polls GET /site_limit_schedule
+  # each SCM cycle (SCM_CYCLE_S interval, default 15s) to get current_kw.
+  # Port 5100 (host) → 5000 (container) for bridge.ts POST from the host;
+  # container DNS `optivgi-sidecar:5000` used by the override inside Docker.
+  # ────────────────────────────────────────────────────────────────────────
+  optivgi-sidecar:
+    build:
+      context: ../tools/optivgi-sidecar
+      dockerfile: Dockerfile
+    container_name: optivgi-sidecar
+    <<: *log-opts
+    environment:
+      SITE_POWER_LIMIT_KW: "50"
+    ports:
+      - "5100:5000"
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:5000/site_limit_schedule')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - citrineos-net
+
+  # ────────────────────────────────────────────────────────────────────────
+  # Opti-VGI optimization engine.  `python app.py` is a headless threading
+  # CLI — NO HTTP /health endpoint exists (research delta #1, verified in
+  # vendor/opti-vgi/examples/citrineos/src/app.py).  The healthcheck below
+  # is a minimal file-presence probe so `docker compose up --wait` actually
+  # waits for the container to start and the docker-state preflight is
+  # meaningful (research Open Question Q2).
+  # Phase 31: volume mounts tools/internal/optivgi_app_override.py over /usr/src/app/app.py
+  # (read-only) so LoggingTranslation.get_peak_power_demand polls sidecar.
+  # ────────────────────────────────────────────────────────────────────────
+  opti-vgi:
+    build:
+      context: ../vendor/opti-vgi/examples/citrineos
+      dockerfile: Dockerfile.optivgi
+    container_name: optivgi-app
+    <<: *log-opts
+    volumes:
+      - ../tools/internal/optivgi_app_override.py:/usr/src/app/app.py:ro
+    depends_on:
+      citrineos:
+        condition: service_healthy
+      hasura-init:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+      optivgi-sidecar:
+        condition: service_healthy
+    # DEV-13 (Phase 17 Wave 2 Task 3): opti-vgi's connector_configs map is
+    # populated by scanning environment for CONN_NN_* variables (see
+    # vendor/opti-vgi/examples/citrineos/src/translation/citrineos.py
+    # `_build_connector_configs`). Without these, the translation layer
+    # loads 0 connector configs and emits 0 SetChargingProfile commands,
+    # so verify.py fails 0/4. The upstream service uses
+    # `env_file: - .env` to source STATION_IDS, CONNECTORS_PER_STATION,
+    # and all CONN_01..06_* per-connector vars from the submodule's
+    # gitignored .env file. We mirror that pattern: the submodule's
+    # example.env is copied to .env once per machine before
+    # `bash tools/internal/local-stack-up.sh` (the bootstrap script does this
+    # idempotently; .env is in the submodule's .gitignore so it never
+    # appears in `git status` of the submodule). Inline `environment:`
+    # values below override env_file entries for VCN-BENCH-specific tuning.
+    env_file:
+      - ../vendor/opti-vgi/examples/citrineos/.env
+    environment:
+      CITRINEOS_API_URL: "http://citrineos:8080"
+      HASURA_URL: "http://graphql-engine:8080"
+      AMQP_URL: "amqp://guest:guest@amqp-broker:5672"
+      STATION_GROUPS: "default"
+      VOLTAGE: "240"              # VCN-BENCH voltage policy — NA split-phase.
+      # NOTE: STATION_IDS, CONNECTORS_PER_STATION, and SITE_POWER_LIMIT_KW are
+      # NOT overridden here. They are written by tools/internal/optivgi-register-vcns.sh
+      # into the VCN-BENCH-OPTIVGI-REGISTER block in the env_file above. Inline
+      # environment: values take precedence over env_file, so specifying them here
+      # would shadow the registered values and break curtailment. The registration
+      # script must be run before starting (or restarting) the stack.
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c 'import os, sys; sys.exit(0 if os.path.exists(\"/usr/src/app/app.py\") else 1)'"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - citrineos-net
+
+# ────────────────────────────────────────────────────────────────────────────
+# Single-invocation merge pattern: `docker compose -f base -f overlay up`
+# merges both files into ONE project, so Compose creates ONE network. The
+# overlay's network definition must match the base's exactly (same `name:`)
+# so the merge collapses to a single declaration — Pitfall 3 mitigation.
+#
+# `external: true` is INTENTIONALLY OMITTED here. Setting it would tell
+# Compose "this network is pre-created, just join it"; with a single-shot
+# `up` invocation the network does NOT pre-exist and Compose errors with
+# `network vcn-bench-citrineos-net declared as external, but could not be found`
+# before any service starts (surfaced during 17-02 Task 3 live exercise —
+# see fix(17-02): remove external:true commit body and 17-02-SUMMARY.md
+# deviation #5 for full rationale).
+#
+# If a future workflow ever brings the base stack up SEPARATELY and joins
+# the overlay later, re-introducing `external: true` would be correct —
+# but `tools/internal/local-stack-up.sh` runs both files in a single `up` and is the
+# canonical Phase 17 entry point, so the no-external pattern stays.
+# ────────────────────────────────────────────────────────────────────────────
+networks:
+  citrineos-net:
+    name: vcn-bench-citrineos-net

@@ -1,0 +1,59 @@
+# Copyright (c) 2026 UChicago Argonne, LLC. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# See the LICENSE file in the repository root for the full license text.
+
+name: aggressive_curtailment_50vcn
+version: "1.0.0"
+description: >
+  Phase 19 SCALE-01 Tier 2 -- Aggressive curtailment scenario for 50 VCNs.
+  Site cap: 2,520 kW (35% of 7,200 kW peak fleet demand).
+  Aggregate uncurtailed demand: 50 x Volkswagen_ID4_2023 @ ~11.4 kW = 570 kW.
+  Oversubscription ratio: 0.23x cap. Duration: 120s per run.
+  Below cap -- 0 SCPs expected; PASS criterion relaxed to handshake 100%
+  AND drift P99 < 500ms. No curtailment needed at this tier.
+  verify.py PASS criteria: handshake 100% AND drift P99 < 500ms
+  (SCP count 0 is expected and does not constitute FAIL for this tier).
+
+adapter:
+  type: "ocpp16j"
+  options:
+    cbid_prefix: "VCN-BENCH"
+    csms_url: "ws://REPLACE_WITH_EC2_IP:8092"
+    call_timeout_ms: 30000
+    idTag: "VCN-BENCH_TAG_001"
+    perVcnIdTag: false
+    voltage_v: 240
+    phases: 1
+    charge_point_vendor: "VCN-BENCH"
+    charge_point_model: "VCN_ScaleDemo"
+
+vcn_cohort:
+  count: 50
+
+generators:
+  - type: program_enroll_all
+    at_ms: 0
+
+  - type: staggered_control_sessions
+    target: all
+    start_window_ms: [5000, 35000]
+    stop_window_ms: [125000, 125000]
+    session_id_prefix: "demo_"
+
+  - type: ev_charge_profile
+    target: all
+    ev_model: "Volkswagen_ID4_2023"
+    evse_type: "L2-240-32"
+    initial_soc: 0.20
+    target_soc: 0.80
+    sample_interval_ms: 10000
+    session_duration_ms: 120000
+    base_offset_ms: 5000
+
+  - type: program_unenroll_all
+    at_ms: 130000
+
+assertions:
+  timing_fidelity:
+    p95_threshold_ms: 5000
+    max_threshold_ms: 15000

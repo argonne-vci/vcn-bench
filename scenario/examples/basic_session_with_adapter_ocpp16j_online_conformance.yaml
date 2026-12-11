@@ -1,0 +1,46 @@
+# Copyright (c) 2026 UChicago Argonne, LLC. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# See the LICENSE file in the repository root for the full license text.
+
+name: basic_session_with_adapter_ocpp16j_online_conformance
+version: "1.0.0"
+description: Short online OCPP 1.6J run intended to exercise protocol conformance scoring (Boot/Status, start, smart charging, MeterValues, stop).
+
+adapter:
+  type: "ocpp16j"
+  options:
+    cbid_prefix: "VCN-BENCH"
+    csms_url: "ws://localhost:9000"
+    call_timeout_ms: 10000
+    # Ensure at least one MeterValues is sent during the active transaction.
+    meter_values_interval_s: 2
+    meter_value_wh_increment: 250
+    measurand: "Energy.Active.Import.Register"
+
+vcn_cohort:
+  count: 2
+  config:
+    load_type: "flexible"
+    max_power_kw: 150
+
+generators:
+  - type: program_enroll_all
+    at_ms: 0
+    target: all
+    description: "Enroll"
+
+  - type: staggered_control_sessions
+    target: all
+    start_offsets_ms: [1000]
+    stop_offsets_ms: [11000]
+    session_id_prefix: "sess_"
+
+  - type: program_unenroll_all
+    at_ms: 13000
+    target: all
+    description: "Unenroll"
+
+assertions:
+  timing_fidelity:
+    p95_threshold_ms: 50
+    max_threshold_ms: 100

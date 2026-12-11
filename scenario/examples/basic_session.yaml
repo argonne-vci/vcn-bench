@@ -1,0 +1,35 @@
+# Copyright (c) 2026 UChicago Argonne, LLC. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# See the LICENSE file in the repository root for the full license text.
+
+name: basic_session
+version: "1.0.0"
+description: Basic control session demonstrating flexible load validation with a small VCN cohort
+
+vcn_cohort:
+  count: 3
+  config:
+    load_type: "flexible"
+    max_power_kw: 150
+
+generators:
+  - type: program_enroll_all
+    at_ms: 0
+    target: all
+    description: "All VCNs enroll in the control program"
+
+  - type: staggered_control_sessions
+    target: all
+    start_offsets_ms: [100, 150, 200]
+    stop_offsets_ms: [500, 600, 700]
+    session_id_prefix: "sess_"
+
+  - type: program_unenroll_all
+    at_ms: 800
+    target: all
+    description: "All VCNs unenroll from the program"
+
+assertions:
+  timing_fidelity:
+    p95_threshold_ms: 50
+    max_threshold_ms: 100

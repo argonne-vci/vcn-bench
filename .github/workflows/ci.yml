@@ -1,0 +1,88 @@
+# Copyright (c) 2026 UChicago Argonne, LLC. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# See the LICENSE file in the repository root for the full license text.
+
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: ['**']
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run check
+
+  # Mirrors the `python-test` job in .gitlab-ci.yml (F031 follow-up): the 12
+  # sidecar pytest tests had never run in CI because every job was npm-only.
+  # Uses `pip install uv` rather than a third-party setup action to keep the
+  # public-mirror workflow free of dependencies this repo cannot verify locally.
+  python-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install uv
+      # --locked fails if uv.lock drifts from pyproject.toml rather than
+      # installing a stale set. uv.lock was found corrupt during F031.
+      - run: uv sync --locked
+      # These paths are explicit (pytest's default discovery is not used), so adding a new
+      # Python test file requires editing this line AND the matching line in
+      # .gitlab-ci.yml (F068).
+      - run: uv run pytest tools/optivgi-sidecar/test_app.py tools/internal/test_optivgi_app_override.py -q
+
+  # Mirrors the `build` job in .gitlab-ci.yml (F144). It BOOTS the bundle and probes it —
+  # a compile-only check would have caught none of the three defects that made `npm start`
+  # unusable. Keep the two in step.
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run build
+      - run: test -f dist/index.js && test -f dist/public/index.html && test -f dist/ev_models_data.json
+      # F145: runs both built workers for real. They fail later than boot, so the probe
+      # step below cannot see them. Same script as the GitLab `build` job.
+      - run: node script/ci-worker-smoke.mjs
+      - name: Boot the built server and probe it
+        run: |
+          # Throwaway secrets: server/index.ts refuses to boot in production without
+          # them (a deliberate guard). Nothing client-facing is signed with these.
+          NODE_ENV=production PORT=5199 JWT_SECRET=ci-smoke-only SESSION_SECRET=ci-smoke-only node dist/index.js &
+          echo $! > /tmp/srv.pid
+          # Same probe script as the GitLab `build` job, so the two cannot drift.
+          # It uses node's global fetch rather than curl — GitLab's slim image has
+          # no curl, and a shared script is the only way to keep one behaviour.
+          node script/ci-smoke.mjs http://127.0.0.1:5199
+          kill "$(cat /tmp/srv.pid)"
+
+  # Informational only (continue-on-error) — flags known vulnerabilities without
+  # blocking merges, since some only affect devDependencies.
+  audit:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm audit --audit-level=high

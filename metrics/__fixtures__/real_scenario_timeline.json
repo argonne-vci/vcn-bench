@@ -1,0 +1,4552 @@
+{
+  "_provenance": "Verbatim `timeline` array from a real run's resolved_scenario.json (run 5bb15f79, 20 VCNs). Copied unmodified so this fixture reflects what scenario/loader.js actually WRITES, not what a metric happens to READ. Only the timeline is kept: the metric functions read scenario.timeline and nothing else, and the omitted keys carried a live CSMS host address. Regression guard for F001.",
+  "timeline": [
+    {
+      "offset_ms": 0,
+      "action": "program.enroll",
+      "target": "vcn_0",
+      "description": "VCN 0 boots and enrolls",
+      "_sequence": 0
+    },
+    {
+      "offset_ms": 526,
+      "action": "program.enroll",
+      "target": "vcn_1",
+      "description": "VCN 1 boots and enrolls",
+      "_sequence": 1
+    },
+    {
+      "offset_ms": 1053,
+      "action": "program.enroll",
+      "target": "vcn_2",
+      "description": "VCN 2 boots and enrolls",
+      "_sequence": 2
+    },
+    {
+      "offset_ms": 1579,
+      "action": "program.enroll",
+      "target": "vcn_3",
+      "description": "VCN 3 boots and enrolls",
+      "_sequence": 3
+    },
+    {
+      "offset_ms": 2105,
+      "action": "program.enroll",
+      "target": "vcn_4",
+      "description": "VCN 4 boots and enrolls",
+      "_sequence": 4
+    },
+    {
+      "offset_ms": 2632,
+      "action": "program.enroll",
+      "target": "vcn_5",
+      "description": "VCN 5 boots and enrolls",
+      "_sequence": 5
+    },
+    {
+      "offset_ms": 3158,
+      "action": "program.enroll",
+      "target": "vcn_6",
+      "description": "VCN 6 boots and enrolls",
+      "_sequence": 6
+    },
+    {
+      "offset_ms": 3684,
+      "action": "program.enroll",
+      "target": "vcn_7",
+      "description": "VCN 7 boots and enrolls",
+      "_sequence": 7
+    },
+    {
+      "offset_ms": 4211,
+      "action": "program.enroll",
+      "target": "vcn_8",
+      "description": "VCN 8 boots and enrolls",
+      "_sequence": 8
+    },
+    {
+      "offset_ms": 4737,
+      "action": "program.enroll",
+      "target": "vcn_9",
+      "description": "VCN 9 boots and enrolls",
+      "_sequence": 9
+    },
+    {
+      "offset_ms": 5263,
+      "action": "program.enroll",
+      "target": "vcn_10",
+      "description": "VCN 10 boots and enrolls",
+      "_sequence": 10
+    },
+    {
+      "offset_ms": 5789,
+      "action": "program.enroll",
+      "target": "vcn_11",
+      "description": "VCN 11 boots and enrolls",
+      "_sequence": 11
+    },
+    {
+      "offset_ms": 6316,
+      "action": "program.enroll",
+      "target": "vcn_12",
+      "description": "VCN 12 boots and enrolls",
+      "_sequence": 12
+    },
+    {
+      "offset_ms": 6842,
+      "action": "program.enroll",
+      "target": "vcn_13",
+      "description": "VCN 13 boots and enrolls",
+      "_sequence": 13
+    },
+    {
+      "offset_ms": 7368,
+      "action": "program.enroll",
+      "target": "vcn_14",
+      "description": "VCN 14 boots and enrolls",
+      "_sequence": 14
+    },
+    {
+      "offset_ms": 7895,
+      "action": "program.enroll",
+      "target": "vcn_15",
+      "description": "VCN 15 boots and enrolls",
+      "_sequence": 15
+    },
+    {
+      "offset_ms": 8421,
+      "action": "program.enroll",
+      "target": "vcn_16",
+      "description": "VCN 16 boots and enrolls",
+      "_sequence": 16
+    },
+    {
+      "offset_ms": 8947,
+      "action": "program.enroll",
+      "target": "vcn_17",
+      "description": "VCN 17 boots and enrolls",
+      "_sequence": 17
+    },
+    {
+      "offset_ms": 9474,
+      "action": "program.enroll",
+      "target": "vcn_18",
+      "description": "VCN 18 boots and enrolls",
+      "_sequence": 18
+    },
+    {
+      "offset_ms": 10000,
+      "action": "program.enroll",
+      "target": "vcn_19",
+      "description": "VCN 19 boots and enrolls",
+      "_sequence": 19
+    },
+    {
+      "offset_ms": 15000,
+      "action": "control.session.start",
+      "target": "vcn_0",
+      "params": {
+        "session_id": "smoke_000",
+        "target_energy_kwh": 54.667,
+        "ev_model_params": {
+          "capacity_kwh": 82,
+          "max_charge_a": 32,
+          "voltage_v": 240,
+          "min_current_a": 6,
+          "initial_soc": 0.2,
+          "target_soc": 0.8,
+          "ramp_rate_up_a_per_s": 24.31,
+          "ramp_rate_down_a_per_s": 308.43,
+          "response_latency_s": {
+            "up": 1.2975,
+            "down": 1.3015
+          },
+          "offset_table": [
+            [
+              6,
+              0.059
+            ],
+            [
+              7,
+              -0.261
+            ],
+            [
+              8,
+              -0.273
+            ],
+            [
+              9,
+              -0.231
+            ],
+            [
+              10,
+              -0.244
+            ],
+            [
+              11,
+              -0.414
+            ],
+            [
+              12,
+              -0.484
+            ],
+            [
+              13,
+              -0.4
+            ],
+            [
+              14,
+              -0.37
+            ],
+            [
+              15,
+              -0.24
+            ],
+            [
+              16,
+              -0.256
+            ],
+            [
+              17,
+              -0.306
+            ],
+            [
+              18,
+              -0.333
+            ],
+            [
+              19,
+              -0.339
+            ],
+            [
+              20,
+              -0.382
+            ],
+            [
+              21,
+              -0.338
+            ],
+            [
+              22,
+              -0.375
+            ],
+            [
+              23,
+              -0.466
+            ],
+            [
+              24,
+              -0.409
+            ],
+            [
+              25,
+              -0.387
+            ],
+            [
+              26,
+              -0.495
+            ],
+            [
+              27,
+              -0.374
+            ],
+            [
+              28,
+              -0.395
+            ],
+            [
+              29,
+              -0.513
+            ],
+            [
+              30,
+              -0.379
+            ],
+            [
+              31,
+              -0.406
+            ],
+            [
+              32,
+              -0.498
+            ],
+            [
+              33,
+              -0.404
+            ],
+            [
+              34,
+              -0.413
+            ],
+            [
+              35,
+              -0.5
+            ],
+            [
+              36,
+              -0.427
+            ],
+            [
+              37,
+              -0.406
+            ],
+            [
+              38,
+              -0.542
+            ],
+            [
+              39,
+              -0.433
+            ],
+            [
+              40,
+              -0.476
+            ],
+            [
+              41,
+              -0.558
+            ],
+            [
+              42,
+              -0.468
+            ],
+            [
+              43,
+              -0.502
+            ],
+            [
+              44,
+              -0.621
+            ],
+            [
+              45,
+              -0.477
+            ],
+            [
+              46,
+              -0.508
+            ],
+            [
+              47,
+              -0.625
+            ]
+          ],
+          "resolution": {
+            "dead_band_a": {
+              "up": 0.5,
+              "down": 0.5
+            },
+            "quantization_step_a": 0.073,
+            "noise_std_a": 0.1541
+          }
+        }
+      },
+      "description": "VCN 0 starts control session",
+      "_sequence": 20
+    },
+    {
+      "offset_ms": 15000,
+      "action": "control.setpoint",
+      "target": "vcn_0",
+      "params": {
+        "setpoint_kw": 7.68
+      },
+      "description": "EV charge profile setpoint 7.68kW",
+      "_sequence": 21
+    },
+    {
+      "offset_ms": 15000,
+      "action": "control.setpoint",
+      "target": "vcn_1",
+      "params": {
+        "setpoint_kw": 7.68
+      },
+      "description": "EV charge profile setpoint 7.68kW",
+      "_sequence": 22
+    },
+    {
+      "offset_ms": 15000,
+      "action": "control.setpoint",
+      "target": "vcn_2",
+      "params": {
+        "setpoint_kw": 7.68
+      },
+      "description": "EV charge profile setpoint 7.68kW",
+      "_sequence": 23
+    },
+    {
+      "offset_ms": 15000,
+      "action": "control.setpoint",
+      "target": "vcn_3",
+      "params": {
+        "setpoint_kw": 7.68
+      },
+      "description": "EV charge profile setpoint 7.68kW",
+      "_sequence": 24
+    },
+    {
+      "offset_ms": 15000,
+      "action": "control.setpoint",
+      "target": "vcn_4",
+      "params": {
+        "setpoint_kw": 7.68
+      },
+      "description": "EV charge profile setpoint 7.68kW",
+      "_sequence": 25
+    },
+    {
+      "offset_ms": 15000,
+      "action": "control.setpoint",
+      "target": "vcn_5",
+      "params": {
+        "setpoint_kw": 7.68
+      },
+      "description": "EV charge profile setpoint 7.68kW",
+      "_sequence": 26
+    },
+    {
+      "offset_ms": 15000,
+      "action": "control.setpoint",
+      "target": "vcn_6",
+      "params": {
+        "setpoint_kw": 7.68
+      },
+      "description": "EV charge profile setpoint 7.68kW",
+      "_sequence": 27
+    },
+    {
+      "offset_ms": 15000,
+      "action": "control.setpoint",
+      "target": "vcn_7",
+      "params": {
+        "setpoint_kw": 7.68
+      },
+      "description": "EV charge profile setpoint 7.68kW",
+      "_sequence": 28
+    },
+    {
+      "offset_ms": 15000,
+      "action": "control.setpoint",
+      "target": "vcn_8",
+      "params": {
+        "setpoint_kw": 7.68
+      },
+      "description": "EV charge profile setpoint 7.68kW",
+      "_sequence": 29
+    },
+    {
+      "offset_ms": 15000,
+      "action": "control.setpoint",
+      "target": "vcn_9",
+      "params": {
+        "setpoint_kw": 7.68
+      },
+      "description": "EV charge profile setpoint 7.68kW",
+      "_sequence": 30
+    },
+    {
+      "offset_ms": 15000,
+      "action": "control.setpoint",
+      "target": "vcn_10",
+      "params": {
+        "setpoint_kw": 7.68
+      },
+      "description": "EV charge profile setpoint 7.68kW",
+      "_sequence": 31
+    },
+    {
+      "offset_ms": 15000,
+      "action": "control.setpoint",
+      "target": "vcn_11",
+      "params": {
+        "setpoint_kw": 7.68
+      },
+      "description": "EV charge profile setpoint 7.68kW",
+      "_sequence": 32
+    },
+    {
+      "offset_ms": 15000,
+      "action": "control.setpoint",
+      "target": "vcn_12",
+      "params": {
+        "setpoint_kw": 7.68
+      },
+      "description": "EV charge profile setpoint 7.68kW",
+      "_sequence": 33
+    },
+    {
+      "offset_ms": 15000,
+      "action": "control.setpoint",
+      "target": "vcn_13",
+      "params": {
+        "setpoint_kw": 7.68
+      },
+      "description": "EV charge profile setpoint 7.68kW",
+      "_sequence": 34
+    },
+    {
+      "offset_ms": 15000,
+      "action": "control.setpoint",
+      "target": "vcn_14",
+      "params": {
+        "setpoint_kw": 7.68
+      },
+      "description": "EV charge profile setpoint 7.68kW",
+      "_sequence": 35
+    },
+    {
+      "offset_ms": 15000,
+      "action": "control.setpoint",
+      "target": "vcn_15",
+      "params": {
+        "setpoint_kw": 7.68
+      },
+      "description": "EV charge profile setpoint 7.68kW",
+      "_sequence": 36
+    },
+    {
+      "offset_ms": 15000,
+      "action": "control.setpoint",
+      "target": "vcn_16",
+      "params": {
+        "setpoint_kw": 7.68
+      },
+      "description": "EV charge profile setpoint 7.68kW",
+      "_sequence": 37
+    },
+    {
+      "offset_ms": 15000,
+      "action": "control.setpoint",
+      "target": "vcn_17",
+      "params": {
+        "setpoint_kw": 7.68
+      },
+      "description": "EV charge profile setpoint 7.68kW",
+      "_sequence": 38
+    },
+    {
+      "offset_ms": 15000,
+      "action": "control.setpoint",
+      "target": "vcn_18",
+      "params": {
+        "setpoint_kw": 7.68
+      },
+      "description": "EV charge profile setpoint 7.68kW",
+      "_sequence": 39
+    },
+    {
+      "offset_ms": 15000,
+      "action": "control.setpoint",
+      "target": "vcn_19",
+      "params": {
+        "setpoint_kw": 7.68
+      },
+      "description": "EV charge profile setpoint 7.68kW",
+      "_sequence": 40
+    },
+    {
+      "offset_ms": 15789,
+      "action": "control.session.start",
+      "target": "vcn_1",
+      "params": {
+        "session_id": "smoke_001",
+        "target_energy_kwh": 54.667,
+        "ev_model_params": {
+          "capacity_kwh": 82,
+          "max_charge_a": 32,
+          "voltage_v": 240,
+          "min_current_a": 6,
+          "initial_soc": 0.2,
+          "target_soc": 0.8,
+          "ramp_rate_up_a_per_s": 24.31,
+          "ramp_rate_down_a_per_s": 308.43,
+          "response_latency_s": {
+            "up": 1.2975,
+            "down": 1.3015
+          },
+          "offset_table": [
+            [
+              6,
+              0.059
+            ],
+            [
+              7,
+              -0.261
+            ],
+            [
+              8,
+              -0.273
+            ],
+            [
+              9,
+              -0.231
+            ],
+            [
+              10,
+              -0.244
+            ],
+            [
+              11,
+              -0.414
+            ],
+            [
+              12,
+              -0.484
+            ],
+            [
+              13,
+              -0.4
+            ],
+            [
+              14,
+              -0.37
+            ],
+            [
+              15,
+              -0.24
+            ],
+            [
+              16,
+              -0.256
+            ],
+            [
+              17,
+              -0.306
+            ],
+            [
+              18,
+              -0.333
+            ],
+            [
+              19,
+              -0.339
+            ],
+            [
+              20,
+              -0.382
+            ],
+            [
+              21,
+              -0.338
+            ],
+            [
+              22,
+              -0.375
+            ],
+            [
+              23,
+              -0.466
+            ],
+            [
+              24,
+              -0.409
+            ],
+            [
+              25,
+              -0.387
+            ],
+            [
+              26,
+              -0.495
+            ],
+            [
+              27,
+              -0.374
+            ],
+            [
+              28,
+              -0.395
+            ],
+            [
+              29,
+              -0.513
+            ],
+            [
+              30,
+              -0.379
+            ],
+            [
+              31,
+              -0.406
+            ],
+            [
+              32,
+              -0.498
+            ],
+            [
+              33,
+              -0.404
+            ],
+            [
+              34,
+              -0.413
+            ],
+            [
+              35,
+              -0.5
+            ],
+            [
+              36,
+              -0.427
+            ],
+            [
+              37,
+              -0.406
+            ],
+            [
+              38,
+              -0.542
+            ],
+            [
+              39,
+              -0.433
+            ],
+            [
+              40,
+              -0.476
+            ],
+            [
+              41,
+              -0.558
+            ],
+            [
+              42,
+              -0.468
+            ],
+            [
+              43,
+              -0.502
+            ],
+            [
+              44,
+              -0.621
+            ],
+            [
+              45,
+              -0.477
+            ],
+            [
+              46,
+              -0.508
+            ],
+            [
+              47,
+              -0.625
+            ]
+          ],
+          "resolution": {
+            "dead_band_a": {
+              "up": 0.5,
+              "down": 0.5
+            },
+            "quantization_step_a": 0.073,
+            "noise_std_a": 0.1541
+          }
+        }
+      },
+      "description": "VCN 1 starts control session",
+      "_sequence": 41
+    },
+    {
+      "offset_ms": 16579,
+      "action": "control.session.start",
+      "target": "vcn_2",
+      "params": {
+        "session_id": "smoke_002",
+        "target_energy_kwh": 54.667,
+        "ev_model_params": {
+          "capacity_kwh": 82,
+          "max_charge_a": 32,
+          "voltage_v": 240,
+          "min_current_a": 6,
+          "initial_soc": 0.2,
+          "target_soc": 0.8,
+          "ramp_rate_up_a_per_s": 24.31,
+          "ramp_rate_down_a_per_s": 308.43,
+          "response_latency_s": {
+            "up": 1.2975,
+            "down": 1.3015
+          },
+          "offset_table": [
+            [
+              6,
+              0.059
+            ],
+            [
+              7,
+              -0.261
+            ],
+            [
+              8,
+              -0.273
+            ],
+            [
+              9,
+              -0.231
+            ],
+            [
+              10,
+              -0.244
+            ],
+            [
+              11,
+              -0.414
+            ],
+            [
+              12,
+              -0.484
+            ],
+            [
+              13,
+              -0.4
+            ],
+            [
+              14,
+              -0.37
+            ],
+            [
+              15,
+              -0.24
+            ],
+            [
+              16,
+              -0.256
+            ],
+            [
+              17,
+              -0.306
+            ],
+            [
+              18,
+              -0.333
+            ],
+            [
+              19,
+              -0.339
+            ],
+            [
+              20,
+              -0.382
+            ],
+            [
+              21,
+              -0.338
+            ],
+            [
+              22,
+              -0.375
+            ],
+            [
+              23,
+              -0.466
+            ],
+            [
+              24,
+              -0.409
+            ],
+            [
+              25,
+              -0.387
+            ],
+            [
+              26,
+              -0.495
+            ],
+            [
+              27,
+              -0.374
+            ],
+            [
+              28,
+              -0.395
+            ],
+            [
+              29,
+              -0.513
+            ],
+            [
+              30,
+              -0.379
+            ],
+            [
+              31,
+              -0.406
+            ],
+            [
+              32,
+              -0.498
+            ],
+            [
+              33,
+              -0.404
+            ],
+            [
+              34,
+              -0.413
+            ],
+            [
+              35,
+              -0.5
+            ],
+            [
+              36,
+              -0.427
+            ],
+            [
+              37,
+              -0.406
+            ],
+            [
+              38,
+              -0.542
+            ],
+            [
+              39,
+              -0.433
+            ],
+            [
+              40,
+              -0.476
+            ],
+            [
+              41,
+              -0.558
+            ],
+            [
+              42,
+              -0.468
+            ],
+            [
+              43,
+              -0.502
+            ],
+            [
+              44,
+              -0.621
+            ],
+            [
+              45,
+              -0.477
+            ],
+            [
+              46,
+              -0.508
+            ],
+            [
+              47,
+              -0.625
+            ]
+          ],
+          "resolution": {
+            "dead_band_a": {
+              "up": 0.5,
+              "down": 0.5
+            },
+            "quantization_step_a": 0.073,
+            "noise_std_a": 0.1541
+          }
+        }
+      },
+      "description": "VCN 2 starts control session",
+      "_sequence": 42
+    },
+    {
+      "offset_ms": 17368,
+      "action": "control.session.start",
+      "target": "vcn_3",
+      "params": {
+        "session_id": "smoke_003",
+        "target_energy_kwh": 54.667,
+        "ev_model_params": {
+          "capacity_kwh": 82,
+          "max_charge_a": 32,
+          "voltage_v": 240,
+          "min_current_a": 6,
+          "initial_soc": 0.2,
+          "target_soc": 0.8,
+          "ramp_rate_up_a_per_s": 24.31,
+          "ramp_rate_down_a_per_s": 308.43,
+          "response_latency_s": {
+            "up": 1.2975,
+            "down": 1.3015
+          },
+          "offset_table": [
+            [
+              6,
+              0.059
+            ],
+            [
+              7,
+              -0.261
+            ],
+            [
+              8,
+              -0.273
+            ],
+            [
+              9,
+              -0.231
+            ],
+            [
+              10,
+              -0.244
+            ],
+            [
+              11,
+              -0.414
+            ],
+            [
+              12,
+              -0.484
+            ],
+            [
+              13,
+              -0.4
+            ],
+            [
+              14,
+              -0.37
+            ],
+            [
+              15,
+              -0.24
+            ],
+            [
+              16,
+              -0.256
+            ],
+            [
+              17,
+              -0.306
+            ],
+            [
+              18,
+              -0.333
+            ],
+            [
+              19,
+              -0.339
+            ],
+            [
+              20,
+              -0.382
+            ],
+            [
+              21,
+              -0.338
+            ],
+            [
+              22,
+              -0.375
+            ],
+            [
+              23,
+              -0.466
+            ],
+            [
+              24,
+              -0.409
+            ],
+            [
+              25,
+              -0.387
+            ],
+            [
+              26,
+              -0.495
+            ],
+            [
+              27,
+              -0.374
+            ],
+            [
+              28,
+              -0.395
+            ],
+            [
+              29,
+              -0.513
+            ],
+            [
+              30,
+              -0.379
+            ],
+            [
+              31,
+              -0.406
+            ],
+            [
+              32,
+              -0.498
+            ],
+            [
+              33,
+              -0.404
+            ],
+            [
+              34,
+              -0.413
+            ],
+            [
+              35,
+              -0.5
+            ],
+            [
+              36,
+              -0.427
+            ],
+            [
+              37,
+              -0.406
+            ],
+            [
+              38,
+              -0.542
+            ],
+            [
+              39,
+              -0.433
+            ],
+            [
+              40,
+              -0.476
+            ],
+            [
+              41,
+              -0.558
+            ],
+            [
+              42,
+              -0.468
+            ],
+            [
+              43,
+              -0.502
+            ],
+            [
+              44,
+              -0.621
+            ],
+            [
+              45,
+              -0.477
+            ],
+            [
+              46,
+              -0.508
+            ],
+            [
+              47,
+              -0.625
+            ]
+          ],
+          "resolution": {
+            "dead_band_a": {
+              "up": 0.5,
+              "down": 0.5
+            },
+            "quantization_step_a": 0.073,
+            "noise_std_a": 0.1541
+          }
+        }
+      },
+      "description": "VCN 3 starts control session",
+      "_sequence": 43
+    },
+    {
+      "offset_ms": 18158,
+      "action": "control.session.start",
+      "target": "vcn_4",
+      "params": {
+        "session_id": "smoke_004",
+        "target_energy_kwh": 54.667,
+        "ev_model_params": {
+          "capacity_kwh": 82,
+          "max_charge_a": 32,
+          "voltage_v": 240,
+          "min_current_a": 6,
+          "initial_soc": 0.2,
+          "target_soc": 0.8,
+          "ramp_rate_up_a_per_s": 24.31,
+          "ramp_rate_down_a_per_s": 308.43,
+          "response_latency_s": {
+            "up": 1.2975,
+            "down": 1.3015
+          },
+          "offset_table": [
+            [
+              6,
+              0.059
+            ],
+            [
+              7,
+              -0.261
+            ],
+            [
+              8,
+              -0.273
+            ],
+            [
+              9,
+              -0.231
+            ],
+            [
+              10,
+              -0.244
+            ],
+            [
+              11,
+              -0.414
+            ],
+            [
+              12,
+              -0.484
+            ],
+            [
+              13,
+              -0.4
+            ],
+            [
+              14,
+              -0.37
+            ],
+            [
+              15,
+              -0.24
+            ],
+            [
+              16,
+              -0.256
+            ],
+            [
+              17,
+              -0.306
+            ],
+            [
+              18,
+              -0.333
+            ],
+            [
+              19,
+              -0.339
+            ],
+            [
+              20,
+              -0.382
+            ],
+            [
+              21,
+              -0.338
+            ],
+            [
+              22,
+              -0.375
+            ],
+            [
+              23,
+              -0.466
+            ],
+            [
+              24,
+              -0.409
+            ],
+            [
+              25,
+              -0.387
+            ],
+            [
+              26,
+              -0.495
+            ],
+            [
+              27,
+              -0.374
+            ],
+            [
+              28,
+              -0.395
+            ],
+            [
+              29,
+              -0.513
+            ],
+            [
+              30,
+              -0.379
+            ],
+            [
+              31,
+              -0.406
+            ],
+            [
+              32,
+              -0.498
+            ],
+            [
+              33,
+              -0.404
+            ],
+            [
+              34,
+              -0.413
+            ],
+            [
+              35,
+              -0.5
+            ],
+            [
+              36,
+              -0.427
+            ],
+            [
+              37,
+              -0.406
+            ],
+            [
+              38,
+              -0.542
+            ],
+            [
+              39,
+              -0.433
+            ],
+            [
+              40,
+              -0.476
+            ],
+            [
+              41,
+              -0.558
+            ],
+            [
+              42,
+              -0.468
+            ],
+            [
+              43,
+              -0.502
+            ],
+            [
+              44,
+              -0.621
+            ],
+            [
+              45,
+              -0.477
+            ],
+            [
+              46,
+              -0.508
+            ],
+            [
+              47,
+              -0.625
+            ]
+          ],
+          "resolution": {
+            "dead_band_a": {
+              "up": 0.5,
+              "down": 0.5
+            },
+            "quantization_step_a": 0.073,
+            "noise_std_a": 0.1541
+          }
+        }
+      },
+      "description": "VCN 4 starts control session",
+      "_sequence": 44
+    },
+    {
+      "offset_ms": 18947,
+      "action": "control.session.start",
+      "target": "vcn_5",
+      "params": {
+        "session_id": "smoke_005",
+        "target_energy_kwh": 54.667,
+        "ev_model_params": {
+          "capacity_kwh": 82,
+          "max_charge_a": 32,
+          "voltage_v": 240,
+          "min_current_a": 6,
+          "initial_soc": 0.2,
+          "target_soc": 0.8,
+          "ramp_rate_up_a_per_s": 24.31,
+          "ramp_rate_down_a_per_s": 308.43,
+          "response_latency_s": {
+            "up": 1.2975,
+            "down": 1.3015
+          },
+          "offset_table": [
+            [
+              6,
+              0.059
+            ],
+            [
+              7,
+              -0.261
+            ],
+            [
+              8,
+              -0.273
+            ],
+            [
+              9,
+              -0.231
+            ],
+            [
+              10,
+              -0.244
+            ],
+            [
+              11,
+              -0.414
+            ],
+            [
+              12,
+              -0.484
+            ],
+            [
+              13,
+              -0.4
+            ],
+            [
+              14,
+              -0.37
+            ],
+            [
+              15,
+              -0.24
+            ],
+            [
+              16,
+              -0.256
+            ],
+            [
+              17,
+              -0.306
+            ],
+            [
+              18,
+              -0.333
+            ],
+            [
+              19,
+              -0.339
+            ],
+            [
+              20,
+              -0.382
+            ],
+            [
+              21,
+              -0.338
+            ],
+            [
+              22,
+              -0.375
+            ],
+            [
+              23,
+              -0.466
+            ],
+            [
+              24,
+              -0.409
+            ],
+            [
+              25,
+              -0.387
+            ],
+            [
+              26,
+              -0.495
+            ],
+            [
+              27,
+              -0.374
+            ],
+            [
+              28,
+              -0.395
+            ],
+            [
+              29,
+              -0.513
+            ],
+            [
+              30,
+              -0.379
+            ],
+            [
+              31,
+              -0.406
+            ],
+            [
+              32,
+              -0.498
+            ],
+            [
+              33,
+              -0.404
+            ],
+            [
+              34,
+              -0.413
+            ],
+            [
+              35,
+              -0.5
+            ],
+            [
+              36,
+              -0.427
+            ],
+            [
+              37,
+              -0.406
+            ],
+            [
+              38,
+              -0.542
+            ],
+            [
+              39,
+              -0.433
+            ],
+            [
+              40,
+              -0.476
+            ],
+            [
+              41,
+              -0.558
+            ],
+            [
+              42,
+              -0.468
+            ],
+            [
+              43,
+              -0.502
+            ],
+            [
+              44,
+              -0.621
+            ],
+            [
+              45,
+              -0.477
+            ],
+            [
+              46,
+              -0.508
+            ],
+            [
+              47,
+              -0.625
+            ]
+          ],
+          "resolution": {
+            "dead_band_a": {
+              "up": 0.5,
+              "down": 0.5
+            },
+            "quantization_step_a": 0.073,
+            "noise_std_a": 0.1541
+          }
+        }
+      },
+      "description": "VCN 5 starts control session",
+      "_sequence": 45
+    },
+    {
+      "offset_ms": 19737,
+      "action": "control.session.start",
+      "target": "vcn_6",
+      "params": {
+        "session_id": "smoke_006",
+        "target_energy_kwh": 54.667,
+        "ev_model_params": {
+          "capacity_kwh": 82,
+          "max_charge_a": 32,
+          "voltage_v": 240,
+          "min_current_a": 6,
+          "initial_soc": 0.2,
+          "target_soc": 0.8,
+          "ramp_rate_up_a_per_s": 24.31,
+          "ramp_rate_down_a_per_s": 308.43,
+          "response_latency_s": {
+            "up": 1.2975,
+            "down": 1.3015
+          },
+          "offset_table": [
+            [
+              6,
+              0.059
+            ],
+            [
+              7,
+              -0.261
+            ],
+            [
+              8,
+              -0.273
+            ],
+            [
+              9,
+              -0.231
+            ],
+            [
+              10,
+              -0.244
+            ],
+            [
+              11,
+              -0.414
+            ],
+            [
+              12,
+              -0.484
+            ],
+            [
+              13,
+              -0.4
+            ],
+            [
+              14,
+              -0.37
+            ],
+            [
+              15,
+              -0.24
+            ],
+            [
+              16,
+              -0.256
+            ],
+            [
+              17,
+              -0.306
+            ],
+            [
+              18,
+              -0.333
+            ],
+            [
+              19,
+              -0.339
+            ],
+            [
+              20,
+              -0.382
+            ],
+            [
+              21,
+              -0.338
+            ],
+            [
+              22,
+              -0.375
+            ],
+            [
+              23,
+              -0.466
+            ],
+            [
+              24,
+              -0.409
+            ],
+            [
+              25,
+              -0.387
+            ],
+            [
+              26,
+              -0.495
+            ],
+            [
+              27,
+              -0.374
+            ],
+            [
+              28,
+              -0.395
+            ],
+            [
+              29,
+              -0.513
+            ],
+            [
+              30,
+              -0.379
+            ],
+            [
+              31,
+              -0.406
+            ],
+            [
+              32,
+              -0.498
+            ],
+            [
+              33,
+              -0.404
+            ],
+            [
+              34,
+              -0.413
+            ],
+            [
+              35,
+              -0.5
+            ],
+            [
+              36,
+              -0.427
+            ],
+            [
+              37,
+              -0.406
+            ],
+            [
+              38,
+              -0.542
+            ],
+            [
+              39,
+              -0.433
+            ],
+            [
+              40,
+              -0.476
+            ],
+            [
+              41,
+              -0.558
+            ],
+            [
+              42,
+              -0.468
+            ],
+            [
+              43,
+              -0.502
+            ],
+            [
+              44,
+              -0.621
+            ],
+            [
+              45,
+              -0.477
+            ],
+            [
+              46,
+              -0.508
+            ],
+            [
+              47,
+              -0.625
+            ]
+          ],
+          "resolution": {
+            "dead_band_a": {
+              "up": 0.5,
+              "down": 0.5
+            },
+            "quantization_step_a": 0.073,
+            "noise_std_a": 0.1541
+          }
+        }
+      },
+      "description": "VCN 6 starts control session",
+      "_sequence": 46
+    },
+    {
+      "offset_ms": 20526,
+      "action": "control.session.start",
+      "target": "vcn_7",
+      "params": {
+        "session_id": "smoke_007",
+        "target_energy_kwh": 54.667,
+        "ev_model_params": {
+          "capacity_kwh": 82,
+          "max_charge_a": 32,
+          "voltage_v": 240,
+          "min_current_a": 6,
+          "initial_soc": 0.2,
+          "target_soc": 0.8,
+          "ramp_rate_up_a_per_s": 24.31,
+          "ramp_rate_down_a_per_s": 308.43,
+          "response_latency_s": {
+            "up": 1.2975,
+            "down": 1.3015
+          },
+          "offset_table": [
+            [
+              6,
+              0.059
+            ],
+            [
+              7,
+              -0.261
+            ],
+            [
+              8,
+              -0.273
+            ],
+            [
+              9,
+              -0.231
+            ],
+            [
+              10,
+              -0.244
+            ],
+            [
+              11,
+              -0.414
+            ],
+            [
+              12,
+              -0.484
+            ],
+            [
+              13,
+              -0.4
+            ],
+            [
+              14,
+              -0.37
+            ],
+            [
+              15,
+              -0.24
+            ],
+            [
+              16,
+              -0.256
+            ],
+            [
+              17,
+              -0.306
+            ],
+            [
+              18,
+              -0.333
+            ],
+            [
+              19,
+              -0.339
+            ],
+            [
+              20,
+              -0.382
+            ],
+            [
+              21,
+              -0.338
+            ],
+            [
+              22,
+              -0.375
+            ],
+            [
+              23,
+              -0.466
+            ],
+            [
+              24,
+              -0.409
+            ],
+            [
+              25,
+              -0.387
+            ],
+            [
+              26,
+              -0.495
+            ],
+            [
+              27,
+              -0.374
+            ],
+            [
+              28,
+              -0.395
+            ],
+            [
+              29,
+              -0.513
+            ],
+            [
+              30,
+              -0.379
+            ],
+            [
+              31,
+              -0.406
+            ],
+            [
+              32,
+              -0.498
+            ],
+            [
+              33,
+              -0.404
+            ],
+            [
+              34,
+              -0.413
+            ],
+            [
+              35,
+              -0.5
+            ],
+            [
+              36,
+              -0.427
+            ],
+            [
+              37,
+              -0.406
+            ],
+            [
+              38,
+              -0.542
+            ],
+            [
+              39,
+              -0.433
+            ],
+            [
+              40,
+              -0.476
+            ],
+            [
+              41,
+              -0.558
+            ],
+            [
+              42,
+              -0.468
+            ],
+            [
+              43,
+              -0.502
+            ],
+            [
+              44,
+              -0.621
+            ],
+            [
+              45,
+              -0.477
+            ],
+            [
+              46,
+              -0.508
+            ],
+            [
+              47,
+              -0.625
+            ]
+          ],
+          "resolution": {
+            "dead_band_a": {
+              "up": 0.5,
+              "down": 0.5
+            },
+            "quantization_step_a": 0.073,
+            "noise_std_a": 0.1541
+          }
+        }
+      },
+      "description": "VCN 7 starts control session",
+      "_sequence": 47
+    },
+    {
+      "offset_ms": 21316,
+      "action": "control.session.start",
+      "target": "vcn_8",
+      "params": {
+        "session_id": "smoke_008",
+        "target_energy_kwh": 54.667,
+        "ev_model_params": {
+          "capacity_kwh": 82,
+          "max_charge_a": 32,
+          "voltage_v": 240,
+          "min_current_a": 6,
+          "initial_soc": 0.2,
+          "target_soc": 0.8,
+          "ramp_rate_up_a_per_s": 24.31,
+          "ramp_rate_down_a_per_s": 308.43,
+          "response_latency_s": {
+            "up": 1.2975,
+            "down": 1.3015
+          },
+          "offset_table": [
+            [
+              6,
+              0.059
+            ],
+            [
+              7,
+              -0.261
+            ],
+            [
+              8,
+              -0.273
+            ],
+            [
+              9,
+              -0.231
+            ],
+            [
+              10,
+              -0.244
+            ],
+            [
+              11,
+              -0.414
+            ],
+            [
+              12,
+              -0.484
+            ],
+            [
+              13,
+              -0.4
+            ],
+            [
+              14,
+              -0.37
+            ],
+            [
+              15,
+              -0.24
+            ],
+            [
+              16,
+              -0.256
+            ],
+            [
+              17,
+              -0.306
+            ],
+            [
+              18,
+              -0.333
+            ],
+            [
+              19,
+              -0.339
+            ],
+            [
+              20,
+              -0.382
+            ],
+            [
+              21,
+              -0.338
+            ],
+            [
+              22,
+              -0.375
+            ],
+            [
+              23,
+              -0.466
+            ],
+            [
+              24,
+              -0.409
+            ],
+            [
+              25,
+              -0.387
+            ],
+            [
+              26,
+              -0.495
+            ],
+            [
+              27,
+              -0.374
+            ],
+            [
+              28,
+              -0.395
+            ],
+            [
+              29,
+              -0.513
+            ],
+            [
+              30,
+              -0.379
+            ],
+            [
+              31,
+              -0.406
+            ],
+            [
+              32,
+              -0.498
+            ],
+            [
+              33,
+              -0.404
+            ],
+            [
+              34,
+              -0.413
+            ],
+            [
+              35,
+              -0.5
+            ],
+            [
+              36,
+              -0.427
+            ],
+            [
+              37,
+              -0.406
+            ],
+            [
+              38,
+              -0.542
+            ],
+            [
+              39,
+              -0.433
+            ],
+            [
+              40,
+              -0.476
+            ],
+            [
+              41,
+              -0.558
+            ],
+            [
+              42,
+              -0.468
+            ],
+            [
+              43,
+              -0.502
+            ],
+            [
+              44,
+              -0.621
+            ],
+            [
+              45,
+              -0.477
+            ],
+            [
+              46,
+              -0.508
+            ],
+            [
+              47,
+              -0.625
+            ]
+          ],
+          "resolution": {
+            "dead_band_a": {
+              "up": 0.5,
+              "down": 0.5
+            },
+            "quantization_step_a": 0.073,
+            "noise_std_a": 0.1541
+          }
+        }
+      },
+      "description": "VCN 8 starts control session",
+      "_sequence": 48
+    },
+    {
+      "offset_ms": 22105,
+      "action": "control.session.start",
+      "target": "vcn_9",
+      "params": {
+        "session_id": "smoke_009",
+        "target_energy_kwh": 54.667,
+        "ev_model_params": {
+          "capacity_kwh": 82,
+          "max_charge_a": 32,
+          "voltage_v": 240,
+          "min_current_a": 6,
+          "initial_soc": 0.2,
+          "target_soc": 0.8,
+          "ramp_rate_up_a_per_s": 24.31,
+          "ramp_rate_down_a_per_s": 308.43,
+          "response_latency_s": {
+            "up": 1.2975,
+            "down": 1.3015
+          },
+          "offset_table": [
+            [
+              6,
+              0.059
+            ],
+            [
+              7,
+              -0.261
+            ],
+            [
+              8,
+              -0.273
+            ],
+            [
+              9,
+              -0.231
+            ],
+            [
+              10,
+              -0.244
+            ],
+            [
+              11,
+              -0.414
+            ],
+            [
+              12,
+              -0.484
+            ],
+            [
+              13,
+              -0.4
+            ],
+            [
+              14,
+              -0.37
+            ],
+            [
+              15,
+              -0.24
+            ],
+            [
+              16,
+              -0.256
+            ],
+            [
+              17,
+              -0.306
+            ],
+            [
+              18,
+              -0.333
+            ],
+            [
+              19,
+              -0.339
+            ],
+            [
+              20,
+              -0.382
+            ],
+            [
+              21,
+              -0.338
+            ],
+            [
+              22,
+              -0.375
+            ],
+            [
+              23,
+              -0.466
+            ],
+            [
+              24,
+              -0.409
+            ],
+            [
+              25,
+              -0.387
+            ],
+            [
+              26,
+              -0.495
+            ],
+            [
+              27,
+              -0.374
+            ],
+            [
+              28,
+              -0.395
+            ],
+            [
+              29,
+              -0.513
+            ],
+            [
+              30,
+              -0.379
+            ],
+            [
+              31,
+              -0.406
+            ],
+            [
+              32,
+              -0.498
+            ],
+            [
+              33,
+              -0.404
+            ],
+            [
+              34,
+              -0.413
+            ],
+            [
+              35,
+              -0.5
+            ],
+            [
+              36,
+              -0.427
+            ],
+            [
+              37,
+              -0.406
+            ],
+            [
+              38,
+              -0.542
+            ],
+            [
+              39,
+              -0.433
+            ],
+            [
+              40,
+              -0.476
+            ],
+            [
+              41,
+              -0.558
+            ],
+            [
+              42,
+              -0.468
+            ],
+            [
+              43,
+              -0.502
+            ],
+            [
+              44,
+              -0.621
+            ],
+            [
+              45,
+              -0.477
+            ],
+            [
+              46,
+              -0.508
+            ],
+            [
+              47,
+              -0.625
+            ]
+          ],
+          "resolution": {
+            "dead_band_a": {
+              "up": 0.5,
+              "down": 0.5
+            },
+            "quantization_step_a": 0.073,
+            "noise_std_a": 0.1541
+          }
+        }
+      },
+      "description": "VCN 9 starts control session",
+      "_sequence": 49
+    },
+    {
+      "offset_ms": 22895,
+      "action": "control.session.start",
+      "target": "vcn_10",
+      "params": {
+        "session_id": "smoke_010",
+        "target_energy_kwh": 54.667,
+        "ev_model_params": {
+          "capacity_kwh": 82,
+          "max_charge_a": 32,
+          "voltage_v": 240,
+          "min_current_a": 6,
+          "initial_soc": 0.2,
+          "target_soc": 0.8,
+          "ramp_rate_up_a_per_s": 24.31,
+          "ramp_rate_down_a_per_s": 308.43,
+          "response_latency_s": {
+            "up": 1.2975,
+            "down": 1.3015
+          },
+          "offset_table": [
+            [
+              6,
+              0.059
+            ],
+            [
+              7,
+              -0.261
+            ],
+            [
+              8,
+              -0.273
+            ],
+            [
+              9,
+              -0.231
+            ],
+            [
+              10,
+              -0.244
+            ],
+            [
+              11,
+              -0.414
+            ],
+            [
+              12,
+              -0.484
+            ],
+            [
+              13,
+              -0.4
+            ],
+            [
+              14,
+              -0.37
+            ],
+            [
+              15,
+              -0.24
+            ],
+            [
+              16,
+              -0.256
+            ],
+            [
+              17,
+              -0.306
+            ],
+            [
+              18,
+              -0.333
+            ],
+            [
+              19,
+              -0.339
+            ],
+            [
+              20,
+              -0.382
+            ],
+            [
+              21,
+              -0.338
+            ],
+            [
+              22,
+              -0.375
+            ],
+            [
+              23,
+              -0.466
+            ],
+            [
+              24,
+              -0.409
+            ],
+            [
+              25,
+              -0.387
+            ],
+            [
+              26,
+              -0.495
+            ],
+            [
+              27,
+              -0.374
+            ],
+            [
+              28,
+              -0.395
+            ],
+            [
+              29,
+              -0.513
+            ],
+            [
+              30,
+              -0.379
+            ],
+            [
+              31,
+              -0.406
+            ],
+            [
+              32,
+              -0.498
+            ],
+            [
+              33,
+              -0.404
+            ],
+            [
+              34,
+              -0.413
+            ],
+            [
+              35,
+              -0.5
+            ],
+            [
+              36,
+              -0.427
+            ],
+            [
+              37,
+              -0.406
+            ],
+            [
+              38,
+              -0.542
+            ],
+            [
+              39,
+              -0.433
+            ],
+            [
+              40,
+              -0.476
+            ],
+            [
+              41,
+              -0.558
+            ],
+            [
+              42,
+              -0.468
+            ],
+            [
+              43,
+              -0.502
+            ],
+            [
+              44,
+              -0.621
+            ],
+            [
+              45,
+              -0.477
+            ],
+            [
+              46,
+              -0.508
+            ],
+            [
+              47,
+              -0.625
+            ]
+          ],
+          "resolution": {
+            "dead_band_a": {
+              "up": 0.5,
+              "down": 0.5
+            },
+            "quantization_step_a": 0.073,
+            "noise_std_a": 0.1541
+          }
+        }
+      },
+      "description": "VCN 10 starts control session",
+      "_sequence": 50
+    },
+    {
+      "offset_ms": 23684,
+      "action": "control.session.start",
+      "target": "vcn_11",
+      "params": {
+        "session_id": "smoke_011",
+        "target_energy_kwh": 54.667,
+        "ev_model_params": {
+          "capacity_kwh": 82,
+          "max_charge_a": 32,
+          "voltage_v": 240,
+          "min_current_a": 6,
+          "initial_soc": 0.2,
+          "target_soc": 0.8,
+          "ramp_rate_up_a_per_s": 24.31,
+          "ramp_rate_down_a_per_s": 308.43,
+          "response_latency_s": {
+            "up": 1.2975,
+            "down": 1.3015
+          },
+          "offset_table": [
+            [
+              6,
+              0.059
+            ],
+            [
+              7,
+              -0.261
+            ],
+            [
+              8,
+              -0.273
+            ],
+            [
+              9,
+              -0.231
+            ],
+            [
+              10,
+              -0.244
+            ],
+            [
+              11,
+              -0.414
+            ],
+            [
+              12,
+              -0.484
+            ],
+            [
+              13,
+              -0.4
+            ],
+            [
+              14,
+              -0.37
+            ],
+            [
+              15,
+              -0.24
+            ],
+            [
+              16,
+              -0.256
+            ],
+            [
+              17,
+              -0.306
+            ],
+            [
+              18,
+              -0.333
+            ],
+            [
+              19,
+              -0.339
+            ],
+            [
+              20,
+              -0.382
+            ],
+            [
+              21,
+              -0.338
+            ],
+            [
+              22,
+              -0.375
+            ],
+            [
+              23,
+              -0.466
+            ],
+            [
+              24,
+              -0.409
+            ],
+            [
+              25,
+              -0.387
+            ],
+            [
+              26,
+              -0.495
+            ],
+            [
+              27,
+              -0.374
+            ],
+            [
+              28,
+              -0.395
+            ],
+            [
+              29,
+              -0.513
+            ],
+            [
+              30,
+              -0.379
+            ],
+            [
+              31,
+              -0.406
+            ],
+            [
+              32,
+              -0.498
+            ],
+            [
+              33,
+              -0.404
+            ],
+            [
+              34,
+              -0.413
+            ],
+            [
+              35,
+              -0.5
+            ],
+            [
+              36,
+              -0.427
+            ],
+            [
+              37,
+              -0.406
+            ],
+            [
+              38,
+              -0.542
+            ],
+            [
+              39,
+              -0.433
+            ],
+            [
+              40,
+              -0.476
+            ],
+            [
+              41,
+              -0.558
+            ],
+            [
+              42,
+              -0.468
+            ],
+            [
+              43,
+              -0.502
+            ],
+            [
+              44,
+              -0.621
+            ],
+            [
+              45,
+              -0.477
+            ],
+            [
+              46,
+              -0.508
+            ],
+            [
+              47,
+              -0.625
+            ]
+          ],
+          "resolution": {
+            "dead_band_a": {
+              "up": 0.5,
+              "down": 0.5
+            },
+            "quantization_step_a": 0.073,
+            "noise_std_a": 0.1541
+          }
+        }
+      },
+      "description": "VCN 11 starts control session",
+      "_sequence": 51
+    },
+    {
+      "offset_ms": 24474,
+      "action": "control.session.start",
+      "target": "vcn_12",
+      "params": {
+        "session_id": "smoke_012",
+        "target_energy_kwh": 54.667,
+        "ev_model_params": {
+          "capacity_kwh": 82,
+          "max_charge_a": 32,
+          "voltage_v": 240,
+          "min_current_a": 6,
+          "initial_soc": 0.2,
+          "target_soc": 0.8,
+          "ramp_rate_up_a_per_s": 24.31,
+          "ramp_rate_down_a_per_s": 308.43,
+          "response_latency_s": {
+            "up": 1.2975,
+            "down": 1.3015
+          },
+          "offset_table": [
+            [
+              6,
+              0.059
+            ],
+            [
+              7,
+              -0.261
+            ],
+            [
+              8,
+              -0.273
+            ],
+            [
+              9,
+              -0.231
+            ],
+            [
+              10,
+              -0.244
+            ],
+            [
+              11,
+              -0.414
+            ],
+            [
+              12,
+              -0.484
+            ],
+            [
+              13,
+              -0.4
+            ],
+            [
+              14,
+              -0.37
+            ],
+            [
+              15,
+              -0.24
+            ],
+            [
+              16,
+              -0.256
+            ],
+            [
+              17,
+              -0.306
+            ],
+            [
+              18,
+              -0.333
+            ],
+            [
+              19,
+              -0.339
+            ],
+            [
+              20,
+              -0.382
+            ],
+            [
+              21,
+              -0.338
+            ],
+            [
+              22,
+              -0.375
+            ],
+            [
+              23,
+              -0.466
+            ],
+            [
+              24,
+              -0.409
+            ],
+            [
+              25,
+              -0.387
+            ],
+            [
+              26,
+              -0.495
+            ],
+            [
+              27,
+              -0.374
+            ],
+            [
+              28,
+              -0.395
+            ],
+            [
+              29,
+              -0.513
+            ],
+            [
+              30,
+              -0.379
+            ],
+            [
+              31,
+              -0.406
+            ],
+            [
+              32,
+              -0.498
+            ],
+            [
+              33,
+              -0.404
+            ],
+            [
+              34,
+              -0.413
+            ],
+            [
+              35,
+              -0.5
+            ],
+            [
+              36,
+              -0.427
+            ],
+            [
+              37,
+              -0.406
+            ],
+            [
+              38,
+              -0.542
+            ],
+            [
+              39,
+              -0.433
+            ],
+            [
+              40,
+              -0.476
+            ],
+            [
+              41,
+              -0.558
+            ],
+            [
+              42,
+              -0.468
+            ],
+            [
+              43,
+              -0.502
+            ],
+            [
+              44,
+              -0.621
+            ],
+            [
+              45,
+              -0.477
+            ],
+            [
+              46,
+              -0.508
+            ],
+            [
+              47,
+              -0.625
+            ]
+          ],
+          "resolution": {
+            "dead_band_a": {
+              "up": 0.5,
+              "down": 0.5
+            },
+            "quantization_step_a": 0.073,
+            "noise_std_a": 0.1541
+          }
+        }
+      },
+      "description": "VCN 12 starts control session",
+      "_sequence": 52
+    },
+    {
+      "offset_ms": 25263,
+      "action": "control.session.start",
+      "target": "vcn_13",
+      "params": {
+        "session_id": "smoke_013",
+        "target_energy_kwh": 54.667,
+        "ev_model_params": {
+          "capacity_kwh": 82,
+          "max_charge_a": 32,
+          "voltage_v": 240,
+          "min_current_a": 6,
+          "initial_soc": 0.2,
+          "target_soc": 0.8,
+          "ramp_rate_up_a_per_s": 24.31,
+          "ramp_rate_down_a_per_s": 308.43,
+          "response_latency_s": {
+            "up": 1.2975,
+            "down": 1.3015
+          },
+          "offset_table": [
+            [
+              6,
+              0.059
+            ],
+            [
+              7,
+              -0.261
+            ],
+            [
+              8,
+              -0.273
+            ],
+            [
+              9,
+              -0.231
+            ],
+            [
+              10,
+              -0.244
+            ],
+            [
+              11,
+              -0.414
+            ],
+            [
+              12,
+              -0.484
+            ],
+            [
+              13,
+              -0.4
+            ],
+            [
+              14,
+              -0.37
+            ],
+            [
+              15,
+              -0.24
+            ],
+            [
+              16,
+              -0.256
+            ],
+            [
+              17,
+              -0.306
+            ],
+            [
+              18,
+              -0.333
+            ],
+            [
+              19,
+              -0.339
+            ],
+            [
+              20,
+              -0.382
+            ],
+            [
+              21,
+              -0.338
+            ],
+            [
+              22,
+              -0.375
+            ],
+            [
+              23,
+              -0.466
+            ],
+            [
+              24,
+              -0.409
+            ],
+            [
+              25,
+              -0.387
+            ],
+            [
+              26,
+              -0.495
+            ],
+            [
+              27,
+              -0.374
+            ],
+            [
+              28,
+              -0.395
+            ],
+            [
+              29,
+              -0.513
+            ],
+            [
+              30,
+              -0.379
+            ],
+            [
+              31,
+              -0.406
+            ],
+            [
+              32,
+              -0.498
+            ],
+            [
+              33,
+              -0.404
+            ],
+            [
+              34,
+              -0.413
+            ],
+            [
+              35,
+              -0.5
+            ],
+            [
+              36,
+              -0.427
+            ],
+            [
+              37,
+              -0.406
+            ],
+            [
+              38,
+              -0.542
+            ],
+            [
+              39,
+              -0.433
+            ],
+            [
+              40,
+              -0.476
+            ],
+            [
+              41,
+              -0.558
+            ],
+            [
+              42,
+              -0.468
+            ],
+            [
+              43,
+              -0.502
+            ],
+            [
+              44,
+              -0.621
+            ],
+            [
+              45,
+              -0.477
+            ],
+            [
+              46,
+              -0.508
+            ],
+            [
+              47,
+              -0.625
+            ]
+          ],
+          "resolution": {
+            "dead_band_a": {
+              "up": 0.5,
+              "down": 0.5
+            },
+            "quantization_step_a": 0.073,
+            "noise_std_a": 0.1541
+          }
+        }
+      },
+      "description": "VCN 13 starts control session",
+      "_sequence": 53
+    },
+    {
+      "offset_ms": 26053,
+      "action": "control.session.start",
+      "target": "vcn_14",
+      "params": {
+        "session_id": "smoke_014",
+        "target_energy_kwh": 54.667,
+        "ev_model_params": {
+          "capacity_kwh": 82,
+          "max_charge_a": 32,
+          "voltage_v": 240,
+          "min_current_a": 6,
+          "initial_soc": 0.2,
+          "target_soc": 0.8,
+          "ramp_rate_up_a_per_s": 24.31,
+          "ramp_rate_down_a_per_s": 308.43,
+          "response_latency_s": {
+            "up": 1.2975,
+            "down": 1.3015
+          },
+          "offset_table": [
+            [
+              6,
+              0.059
+            ],
+            [
+              7,
+              -0.261
+            ],
+            [
+              8,
+              -0.273
+            ],
+            [
+              9,
+              -0.231
+            ],
+            [
+              10,
+              -0.244
+            ],
+            [
+              11,
+              -0.414
+            ],
+            [
+              12,
+              -0.484
+            ],
+            [
+              13,
+              -0.4
+            ],
+            [
+              14,
+              -0.37
+            ],
+            [
+              15,
+              -0.24
+            ],
+            [
+              16,
+              -0.256
+            ],
+            [
+              17,
+              -0.306
+            ],
+            [
+              18,
+              -0.333
+            ],
+            [
+              19,
+              -0.339
+            ],
+            [
+              20,
+              -0.382
+            ],
+            [
+              21,
+              -0.338
+            ],
+            [
+              22,
+              -0.375
+            ],
+            [
+              23,
+              -0.466
+            ],
+            [
+              24,
+              -0.409
+            ],
+            [
+              25,
+              -0.387
+            ],
+            [
+              26,
+              -0.495
+            ],
+            [
+              27,
+              -0.374
+            ],
+            [
+              28,
+              -0.395
+            ],
+            [
+              29,
+              -0.513
+            ],
+            [
+              30,
+              -0.379
+            ],
+            [
+              31,
+              -0.406
+            ],
+            [
+              32,
+              -0.498
+            ],
+            [
+              33,
+              -0.404
+            ],
+            [
+              34,
+              -0.413
+            ],
+            [
+              35,
+              -0.5
+            ],
+            [
+              36,
+              -0.427
+            ],
+            [
+              37,
+              -0.406
+            ],
+            [
+              38,
+              -0.542
+            ],
+            [
+              39,
+              -0.433
+            ],
+            [
+              40,
+              -0.476
+            ],
+            [
+              41,
+              -0.558
+            ],
+            [
+              42,
+              -0.468
+            ],
+            [
+              43,
+              -0.502
+            ],
+            [
+              44,
+              -0.621
+            ],
+            [
+              45,
+              -0.477
+            ],
+            [
+              46,
+              -0.508
+            ],
+            [
+              47,
+              -0.625
+            ]
+          ],
+          "resolution": {
+            "dead_band_a": {
+              "up": 0.5,
+              "down": 0.5
+            },
+            "quantization_step_a": 0.073,
+            "noise_std_a": 0.1541
+          }
+        }
+      },
+      "description": "VCN 14 starts control session",
+      "_sequence": 54
+    },
+    {
+      "offset_ms": 26842,
+      "action": "control.session.start",
+      "target": "vcn_15",
+      "params": {
+        "session_id": "smoke_015",
+        "target_energy_kwh": 54.667,
+        "ev_model_params": {
+          "capacity_kwh": 82,
+          "max_charge_a": 32,
+          "voltage_v": 240,
+          "min_current_a": 6,
+          "initial_soc": 0.2,
+          "target_soc": 0.8,
+          "ramp_rate_up_a_per_s": 24.31,
+          "ramp_rate_down_a_per_s": 308.43,
+          "response_latency_s": {
+            "up": 1.2975,
+            "down": 1.3015
+          },
+          "offset_table": [
+            [
+              6,
+              0.059
+            ],
+            [
+              7,
+              -0.261
+            ],
+            [
+              8,
+              -0.273
+            ],
+            [
+              9,
+              -0.231
+            ],
+            [
+              10,
+              -0.244
+            ],
+            [
+              11,
+              -0.414
+            ],
+            [
+              12,
+              -0.484
+            ],
+            [
+              13,
+              -0.4
+            ],
+            [
+              14,
+              -0.37
+            ],
+            [
+              15,
+              -0.24
+            ],
+            [
+              16,
+              -0.256
+            ],
+            [
+              17,
+              -0.306
+            ],
+            [
+              18,
+              -0.333
+            ],
+            [
+              19,
+              -0.339
+            ],
+            [
+              20,
+              -0.382
+            ],
+            [
+              21,
+              -0.338
+            ],
+            [
+              22,
+              -0.375
+            ],
+            [
+              23,
+              -0.466
+            ],
+            [
+              24,
+              -0.409
+            ],
+            [
+              25,
+              -0.387
+            ],
+            [
+              26,
+              -0.495
+            ],
+            [
+              27,
+              -0.374
+            ],
+            [
+              28,
+              -0.395
+            ],
+            [
+              29,
+              -0.513
+            ],
+            [
+              30,
+              -0.379
+            ],
+            [
+              31,
+              -0.406
+            ],
+            [
+              32,
+              -0.498
+            ],
+            [
+              33,
+              -0.404
+            ],
+            [
+              34,
+              -0.413
+            ],
+            [
+              35,
+              -0.5
+            ],
+            [
+              36,
+              -0.427
+            ],
+            [
+              37,
+              -0.406
+            ],
+            [
+              38,
+              -0.542
+            ],
+            [
+              39,
+              -0.433
+            ],
+            [
+              40,
+              -0.476
+            ],
+            [
+              41,
+              -0.558
+            ],
+            [
+              42,
+              -0.468
+            ],
+            [
+              43,
+              -0.502
+            ],
+            [
+              44,
+              -0.621
+            ],
+            [
+              45,
+              -0.477
+            ],
+            [
+              46,
+              -0.508
+            ],
+            [
+              47,
+              -0.625
+            ]
+          ],
+          "resolution": {
+            "dead_band_a": {
+              "up": 0.5,
+              "down": 0.5
+            },
+            "quantization_step_a": 0.073,
+            "noise_std_a": 0.1541
+          }
+        }
+      },
+      "description": "VCN 15 starts control session",
+      "_sequence": 55
+    },
+    {
+      "offset_ms": 27632,
+      "action": "control.session.start",
+      "target": "vcn_16",
+      "params": {
+        "session_id": "smoke_016",
+        "target_energy_kwh": 54.667,
+        "ev_model_params": {
+          "capacity_kwh": 82,
+          "max_charge_a": 32,
+          "voltage_v": 240,
+          "min_current_a": 6,
+          "initial_soc": 0.2,
+          "target_soc": 0.8,
+          "ramp_rate_up_a_per_s": 24.31,
+          "ramp_rate_down_a_per_s": 308.43,
+          "response_latency_s": {
+            "up": 1.2975,
+            "down": 1.3015
+          },
+          "offset_table": [
+            [
+              6,
+              0.059
+            ],
+            [
+              7,
+              -0.261
+            ],
+            [
+              8,
+              -0.273
+            ],
+            [
+              9,
+              -0.231
+            ],
+            [
+              10,
+              -0.244
+            ],
+            [
+              11,
+              -0.414
+            ],
+            [
+              12,
+              -0.484
+            ],
+            [
+              13,
+              -0.4
+            ],
+            [
+              14,
+              -0.37
+            ],
+            [
+              15,
+              -0.24
+            ],
+            [
+              16,
+              -0.256
+            ],
+            [
+              17,
+              -0.306
+            ],
+            [
+              18,
+              -0.333
+            ],
+            [
+              19,
+              -0.339
+            ],
+            [
+              20,
+              -0.382
+            ],
+            [
+              21,
+              -0.338
+            ],
+            [
+              22,
+              -0.375
+            ],
+            [
+              23,
+              -0.466
+            ],
+            [
+              24,
+              -0.409
+            ],
+            [
+              25,
+              -0.387
+            ],
+            [
+              26,
+              -0.495
+            ],
+            [
+              27,
+              -0.374
+            ],
+            [
+              28,
+              -0.395
+            ],
+            [
+              29,
+              -0.513
+            ],
+            [
+              30,
+              -0.379
+            ],
+            [
+              31,
+              -0.406
+            ],
+            [
+              32,
+              -0.498
+            ],
+            [
+              33,
+              -0.404
+            ],
+            [
+              34,
+              -0.413
+            ],
+            [
+              35,
+              -0.5
+            ],
+            [
+              36,
+              -0.427
+            ],
+            [
+              37,
+              -0.406
+            ],
+            [
+              38,
+              -0.542
+            ],
+            [
+              39,
+              -0.433
+            ],
+            [
+              40,
+              -0.476
+            ],
+            [
+              41,
+              -0.558
+            ],
+            [
+              42,
+              -0.468
+            ],
+            [
+              43,
+              -0.502
+            ],
+            [
+              44,
+              -0.621
+            ],
+            [
+              45,
+              -0.477
+            ],
+            [
+              46,
+              -0.508
+            ],
+            [
+              47,
+              -0.625
+            ]
+          ],
+          "resolution": {
+            "dead_band_a": {
+              "up": 0.5,
+              "down": 0.5
+            },
+            "quantization_step_a": 0.073,
+            "noise_std_a": 0.1541
+          }
+        }
+      },
+      "description": "VCN 16 starts control session",
+      "_sequence": 56
+    },
+    {
+      "offset_ms": 28421,
+      "action": "control.session.start",
+      "target": "vcn_17",
+      "params": {
+        "session_id": "smoke_017",
+        "target_energy_kwh": 54.667,
+        "ev_model_params": {
+          "capacity_kwh": 82,
+          "max_charge_a": 32,
+          "voltage_v": 240,
+          "min_current_a": 6,
+          "initial_soc": 0.2,
+          "target_soc": 0.8,
+          "ramp_rate_up_a_per_s": 24.31,
+          "ramp_rate_down_a_per_s": 308.43,
+          "response_latency_s": {
+            "up": 1.2975,
+            "down": 1.3015
+          },
+          "offset_table": [
+            [
+              6,
+              0.059
+            ],
+            [
+              7,
+              -0.261
+            ],
+            [
+              8,
+              -0.273
+            ],
+            [
+              9,
+              -0.231
+            ],
+            [
+              10,
+              -0.244
+            ],
+            [
+              11,
+              -0.414
+            ],
+            [
+              12,
+              -0.484
+            ],
+            [
+              13,
+              -0.4
+            ],
+            [
+              14,
+              -0.37
+            ],
+            [
+              15,
+              -0.24
+            ],
+            [
+              16,
+              -0.256
+            ],
+            [
+              17,
+              -0.306
+            ],
+            [
+              18,
+              -0.333
+            ],
+            [
+              19,
+              -0.339
+            ],
+            [
+              20,
+              -0.382
+            ],
+            [
+              21,
+              -0.338
+            ],
+            [
+              22,
+              -0.375
+            ],
+            [
+              23,
+              -0.466
+            ],
+            [
+              24,
+              -0.409
+            ],
+            [
+              25,
+              -0.387
+            ],
+            [
+              26,
+              -0.495
+            ],
+            [
+              27,
+              -0.374
+            ],
+            [
+              28,
+              -0.395
+            ],
+            [
+              29,
+              -0.513
+            ],
+            [
+              30,
+              -0.379
+            ],
+            [
+              31,
+              -0.406
+            ],
+            [
+              32,
+              -0.498
+            ],
+            [
+              33,
+              -0.404
+            ],
+            [
+              34,
+              -0.413
+            ],
+            [
+              35,
+              -0.5
+            ],
+            [
+              36,
+              -0.427
+            ],
+            [
+              37,
+              -0.406
+            ],
+            [
+              38,
+              -0.542
+            ],
+            [
+              39,
+              -0.433
+            ],
+            [
+              40,
+              -0.476
+            ],
+            [
+              41,
+              -0.558
+            ],
+            [
+              42,
+              -0.468
+            ],
+            [
+              43,
+              -0.502
+            ],
+            [
+              44,
+              -0.621
+            ],
+            [
+              45,
+              -0.477
+            ],
+            [
+              46,
+              -0.508
+            ],
+            [
+              47,
+              -0.625
+            ]
+          ],
+          "resolution": {
+            "dead_band_a": {
+              "up": 0.5,
+              "down": 0.5
+            },
+            "quantization_step_a": 0.073,
+            "noise_std_a": 0.1541
+          }
+        }
+      },
+      "description": "VCN 17 starts control session",
+      "_sequence": 57
+    },
+    {
+      "offset_ms": 29211,
+      "action": "control.session.start",
+      "target": "vcn_18",
+      "params": {
+        "session_id": "smoke_018",
+        "target_energy_kwh": 54.667,
+        "ev_model_params": {
+          "capacity_kwh": 82,
+          "max_charge_a": 32,
+          "voltage_v": 240,
+          "min_current_a": 6,
+          "initial_soc": 0.2,
+          "target_soc": 0.8,
+          "ramp_rate_up_a_per_s": 24.31,
+          "ramp_rate_down_a_per_s": 308.43,
+          "response_latency_s": {
+            "up": 1.2975,
+            "down": 1.3015
+          },
+          "offset_table": [
+            [
+              6,
+              0.059
+            ],
+            [
+              7,
+              -0.261
+            ],
+            [
+              8,
+              -0.273
+            ],
+            [
+              9,
+              -0.231
+            ],
+            [
+              10,
+              -0.244
+            ],
+            [
+              11,
+              -0.414
+            ],
+            [
+              12,
+              -0.484
+            ],
+            [
+              13,
+              -0.4
+            ],
+            [
+              14,
+              -0.37
+            ],
+            [
+              15,
+              -0.24
+            ],
+            [
+              16,
+              -0.256
+            ],
+            [
+              17,
+              -0.306
+            ],
+            [
+              18,
+              -0.333
+            ],
+            [
+              19,
+              -0.339
+            ],
+            [
+              20,
+              -0.382
+            ],
+            [
+              21,
+              -0.338
+            ],
+            [
+              22,
+              -0.375
+            ],
+            [
+              23,
+              -0.466
+            ],
+            [
+              24,
+              -0.409
+            ],
+            [
+              25,
+              -0.387
+            ],
+            [
+              26,
+              -0.495
+            ],
+            [
+              27,
+              -0.374
+            ],
+            [
+              28,
+              -0.395
+            ],
+            [
+              29,
+              -0.513
+            ],
+            [
+              30,
+              -0.379
+            ],
+            [
+              31,
+              -0.406
+            ],
+            [
+              32,
+              -0.498
+            ],
+            [
+              33,
+              -0.404
+            ],
+            [
+              34,
+              -0.413
+            ],
+            [
+              35,
+              -0.5
+            ],
+            [
+              36,
+              -0.427
+            ],
+            [
+              37,
+              -0.406
+            ],
+            [
+              38,
+              -0.542
+            ],
+            [
+              39,
+              -0.433
+            ],
+            [
+              40,
+              -0.476
+            ],
+            [
+              41,
+              -0.558
+            ],
+            [
+              42,
+              -0.468
+            ],
+            [
+              43,
+              -0.502
+            ],
+            [
+              44,
+              -0.621
+            ],
+            [
+              45,
+              -0.477
+            ],
+            [
+              46,
+              -0.508
+            ],
+            [
+              47,
+              -0.625
+            ]
+          ],
+          "resolution": {
+            "dead_band_a": {
+              "up": 0.5,
+              "down": 0.5
+            },
+            "quantization_step_a": 0.073,
+            "noise_std_a": 0.1541
+          }
+        }
+      },
+      "description": "VCN 18 starts control session",
+      "_sequence": 58
+    },
+    {
+      "offset_ms": 30000,
+      "action": "control.session.start",
+      "target": "vcn_19",
+      "params": {
+        "session_id": "smoke_019",
+        "target_energy_kwh": 54.667,
+        "ev_model_params": {
+          "capacity_kwh": 82,
+          "max_charge_a": 32,
+          "voltage_v": 240,
+          "min_current_a": 6,
+          "initial_soc": 0.2,
+          "target_soc": 0.8,
+          "ramp_rate_up_a_per_s": 24.31,
+          "ramp_rate_down_a_per_s": 308.43,
+          "response_latency_s": {
+            "up": 1.2975,
+            "down": 1.3015
+          },
+          "offset_table": [
+            [
+              6,
+              0.059
+            ],
+            [
+              7,
+              -0.261
+            ],
+            [
+              8,
+              -0.273
+            ],
+            [
+              9,
+              -0.231
+            ],
+            [
+              10,
+              -0.244
+            ],
+            [
+              11,
+              -0.414
+            ],
+            [
+              12,
+              -0.484
+            ],
+            [
+              13,
+              -0.4
+            ],
+            [
+              14,
+              -0.37
+            ],
+            [
+              15,
+              -0.24
+            ],
+            [
+              16,
+              -0.256
+            ],
+            [
+              17,
+              -0.306
+            ],
+            [
+              18,
+              -0.333
+            ],
+            [
+              19,
+              -0.339
+            ],
+            [
+              20,
+              -0.382
+            ],
+            [
+              21,
+              -0.338
+            ],
+            [
+              22,
+              -0.375
+            ],
+            [
+              23,
+              -0.466
+            ],
+            [
+              24,
+              -0.409
+            ],
+            [
+              25,
+              -0.387
+            ],
+            [
+              26,
+              -0.495
+            ],
+            [
+              27,
+              -0.374
+            ],
+            [
+              28,
+              -0.395
+            ],
+            [
+              29,
+              -0.513
+            ],
+            [
+              30,
+              -0.379
+            ],
+            [
+              31,
+              -0.406
+            ],
+            [
+              32,
+              -0.498
+            ],
+            [
+              33,
+              -0.404
+            ],
+            [
+              34,
+              -0.413
+            ],
+            [
+              35,
+              -0.5
+            ],
+            [
+              36,
+              -0.427
+            ],
+            [
+              37,
+              -0.406
+            ],
+            [
+              38,
+              -0.542
+            ],
+            [
+              39,
+              -0.433
+            ],
+            [
+              40,
+              -0.476
+            ],
+            [
+              41,
+              -0.558
+            ],
+            [
+              42,
+              -0.468
+            ],
+            [
+              43,
+              -0.502
+            ],
+            [
+              44,
+              -0.621
+            ],
+            [
+              45,
+              -0.477
+            ],
+            [
+              46,
+              -0.508
+            ],
+            [
+              47,
+              -0.625
+            ]
+          ],
+          "resolution": {
+            "dead_band_a": {
+              "up": 0.5,
+              "down": 0.5
+            },
+            "quantization_step_a": 0.073,
+            "noise_std_a": 0.1541
+          }
+        }
+      },
+      "description": "VCN 19 starts control session",
+      "_sequence": 59
+    },
+    {
+      "offset_ms": 315000,
+      "action": "control.session.stop",
+      "target": "vcn_0",
+      "description": "VCN 0 stops control session",
+      "_sequence": 60
+    },
+    {
+      "offset_ms": 315789,
+      "action": "control.session.stop",
+      "target": "vcn_1",
+      "description": "VCN 1 stops control session",
+      "_sequence": 61
+    },
+    {
+      "offset_ms": 316579,
+      "action": "control.session.stop",
+      "target": "vcn_2",
+      "description": "VCN 2 stops control session",
+      "_sequence": 62
+    },
+    {
+      "offset_ms": 317368,
+      "action": "control.session.stop",
+      "target": "vcn_3",
+      "description": "VCN 3 stops control session",
+      "_sequence": 63
+    },
+    {
+      "offset_ms": 318158,
+      "action": "control.session.stop",
+      "target": "vcn_4",
+      "description": "VCN 4 stops control session",
+      "_sequence": 64
+    },
+    {
+      "offset_ms": 318947,
+      "action": "control.session.stop",
+      "target": "vcn_5",
+      "description": "VCN 5 stops control session",
+      "_sequence": 65
+    },
+    {
+      "offset_ms": 319737,
+      "action": "control.session.stop",
+      "target": "vcn_6",
+      "description": "VCN 6 stops control session",
+      "_sequence": 66
+    },
+    {
+      "offset_ms": 320526,
+      "action": "control.session.stop",
+      "target": "vcn_7",
+      "description": "VCN 7 stops control session",
+      "_sequence": 67
+    },
+    {
+      "offset_ms": 321316,
+      "action": "control.session.stop",
+      "target": "vcn_8",
+      "description": "VCN 8 stops control session",
+      "_sequence": 68
+    },
+    {
+      "offset_ms": 322105,
+      "action": "control.session.stop",
+      "target": "vcn_9",
+      "description": "VCN 9 stops control session",
+      "_sequence": 69
+    },
+    {
+      "offset_ms": 322895,
+      "action": "control.session.stop",
+      "target": "vcn_10",
+      "description": "VCN 10 stops control session",
+      "_sequence": 70
+    },
+    {
+      "offset_ms": 323684,
+      "action": "control.session.stop",
+      "target": "vcn_11",
+      "description": "VCN 11 stops control session",
+      "_sequence": 71
+    },
+    {
+      "offset_ms": 324474,
+      "action": "control.session.stop",
+      "target": "vcn_12",
+      "description": "VCN 12 stops control session",
+      "_sequence": 72
+    },
+    {
+      "offset_ms": 325263,
+      "action": "control.session.stop",
+      "target": "vcn_13",
+      "description": "VCN 13 stops control session",
+      "_sequence": 73
+    },
+    {
+      "offset_ms": 326053,
+      "action": "control.session.stop",
+      "target": "vcn_14",
+      "description": "VCN 14 stops control session",
+      "_sequence": 74
+    },
+    {
+      "offset_ms": 326842,
+      "action": "control.session.stop",
+      "target": "vcn_15",
+      "description": "VCN 15 stops control session",
+      "_sequence": 75
+    },
+    {
+      "offset_ms": 327632,
+      "action": "control.session.stop",
+      "target": "vcn_16",
+      "description": "VCN 16 stops control session",
+      "_sequence": 76
+    },
+    {
+      "offset_ms": 328421,
+      "action": "control.session.stop",
+      "target": "vcn_17",
+      "description": "VCN 17 stops control session",
+      "_sequence": 77
+    },
+    {
+      "offset_ms": 329211,
+      "action": "control.session.stop",
+      "target": "vcn_18",
+      "description": "VCN 18 stops control session",
+      "_sequence": 78
+    },
+    {
+      "offset_ms": 330000,
+      "action": "control.session.stop",
+      "target": "vcn_19",
+      "description": "VCN 19 stops control session",
+      "_sequence": 79
+    },
+    {
+      "offset_ms": 340000,
+      "action": "program.unenroll",
+      "target": "all",
+      "description": "Unenroll all VCNs from program",
+      "_sequence": 80
+    }
+  ]
+}

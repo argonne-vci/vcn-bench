@@ -1,0 +1,48 @@
+# Copyright (c) 2026 UChicago Argonne, LLC. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# See the LICENSE file in the repository root for the full license text.
+
+name: basic_session_with_adapter_ocpp16j_online_meter
+version: "1.0.0"
+description: Basic control session with OCPP 1.6J adapter in online mode and session start with MeterValues
+
+# Specify the OCPP16J adapter in online mode with CSMS URL and timeout.
+adapter:
+  type: "ocpp16j"
+  options:
+    cbid_prefix: "VCN-BENCH"
+    csms_url: "ws://localhost:9000"
+    call_timeout_ms: 10000
+    # Explicitly specify meter values configuration to highlight defaults; these values    
+    meter_values_interval_s: 2
+    meter_value_wh_increment: 250
+    measurand: "Energy.Active.Import.Register"
+
+vcn_cohort:
+  count: 3
+  config:
+    load_type: "flexible"
+    max_power_kw: 150
+
+generators:
+  - type: program_enroll_all
+    at_ms: 0
+    target: all
+    description: "All VCNs enroll in the control program"
+
+  - type: staggered_control_sessions
+    target: all
+    # Start sessions at 100–200ms and stop after ~30–34s 
+    start_offsets_ms: [100, 1000, 2000]
+    stop_offsets_ms: [30000, 32000, 34000]
+    session_id_prefix: "sess_"
+
+  - type: program_unenroll_all
+    at_ms: 35000
+    target: all
+    description: "All VCNs unenroll from the program"
+
+assertions:
+  timing_fidelity:
+    p95_threshold_ms: 50
+    max_threshold_ms: 100

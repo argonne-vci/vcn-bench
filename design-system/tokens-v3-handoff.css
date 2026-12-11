@@ -1,0 +1,21 @@
+/* VCN Bench tokens v3, from DESIGN.md. Supersedes v1 and v2 tokens. */
+:root{
+  --bg-outer:#0b0b0b; --bg-page:#101010; --chart-well:#0d0d0d;
+  --surface-1:#141312; --surface-2:#161514; --surface-3:#1d1a18;
+  --line-1:#1d1a18; --line-2:#2a2725; --line-3:#3d3a39; --line-4:#4d4947;
+  --text-1:#eeeeee; --text-2:#cfcac7; --text-3:#b8b3b0; --text-4:#8a8380; --chalk:#fafafa;
+  --brand-bar:#8a8380; --brand-v:#fafafa;
+  --status-pass:#a0ca92; --status-pass-bg:rgba(160,202,146,.14);
+  --status-fail:#ee6018; --status-fail-text:#ff8a4c; --status-fail-bg:rgba(238,96,24,.16); --status-fail-well:#1a1311;
+  --status-warn:oklch(0.85 0.13 80); --on-status:#101010;
+  --data-limit:#fafafa; --data-primary:#5cc8ff; --data-secondary:#b8b3b0; --data-under:#8a8380; --data-command:#fafafa; --data-other:#4d4947;
+  --ramp-1:oklch(0.9 0.06 225); --ramp-2:oklch(0.8 0.1 228); --ramp-3:#5cc8ff; --ramp-4:oklch(0.62 0.11 235); --ramp-5:oklch(0.5 0.1 240);
+  --run-1:#5cc8ff; --run-2:#f783ac; --run-3:#cfcac7; --run-4:oklch(0.66 0.09 240);
+  --fs-verdict:48px; --fs-value:32px; --fs-title:28px; --fs-section:22px; --fs-panel:18px; --fs-body:16px; --fs-label:14px; --fs-caption:13px;
+  --page-pad:clamp(20px,8.333vw,120px); --content-max:1200px;
+  --bp-tablet:640px; --bp-desktop:1024px;
+  --radius-control:3px; --radius-panel:6px;
+  --font-sans:'Overpass',sans-serif; --font-mono:'Overpass Mono',monospace;
+  --ease:cubic-bezier(.4,0,.2,1);
+}
+body{font-variant-numeric:tabular-nums}

@@ -1,0 +1,209 @@
+# Copyright (c) 2026 UChicago Argonne, LLC. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# See the LICENSE file in the repository root for the full license text.
+
+# CitrineOS OCPP 1.6J CSMS — primary scale-test target for VCN-BENCH
+#
+# CitrineOS v1.6.0+ is required — OCPP 1.6 support was added in April 2025.
+# Earlier versions only support OCPP 2.0.1.
+#
+# Setup:
+#   docker compose -f tools/internal/docker-compose.citrineos.yml up -d --wait
+#   bash tools/internal/citrineos-init.sh   # raises maxConnections, registers idTag, verifies
+#
+# Run scale test (after init passes):
+#   npx tsx tools/vcn-bench.js scale-test --vcns 1000 --csms ws://localhost:8092
+#
+# Teardown:
+#   docker compose -f tools/internal/docker-compose.citrineos.yml down -v
+#
+# ─── Port Reference ──────────────────────────────────────────────────────────
+#   8081  — WebSocket unsecured (OCPP 2.0.1 security profile 0)
+#   8092  — WebSocket unsecured (OCPP 1.6J security profile 0)
+#           VCN-BENCH connects here: ws://localhost:8092/<chargeBoxIdentity>
+#   8080  — HTTP REST API (CitrineOS management API)
+#   8090  — Hasura GraphQL console (http://localhost:8090)
+#   3000  — Operator UI (http://localhost:3000)
+#   5432  — PostgreSQL (CitrineOS persistence)
+#   5672  — RabbitMQ (CitrineOS internal messaging)
+#   15672 — RabbitMQ management UI (optional)
+#
+# ─── OCPP 1.6 Configuration Note ─────────────────────────────────────────────
+# CitrineOS defaults to OCPP 2.0.1. To enable OCPP 1.6 subprotocol acceptance:
+#   - CitrineOS v1.6.0: Set CITRINEOS_OCPP16_ENABLED=true (or equivalent)
+#   - Alternatively: Edit Server/directus-env-config.yaml to add ocpp1.6 to
+#     the accepted subprotocols list
+#   - Verify: CitrineOS logs should show "Accepted subprotocol: ocpp1.6" on connect
+#
+# TODO: Confirm exact environment variable name from CitrineOS v1.6.0 release
+#       notes or Server/docker-compose.yml in citrineos/citrineos-core repo.
+#       See: https://github.com/citrineos/citrineos-core/blob/main/Server/
+
+x-log-opts: &log-opts
+  logging:
+    driver: json-file
+    options:
+      max-size: "100m"
+      max-file: "3"
+
+services:
+  postgresql:
+    image: postgis/postgis:16-3.5
+    container_name: citrineos-postgresql
+    restart: unless-stopped
+    <<: *log-opts
+    environment:
+      POSTGRES_USER: citrine
+      POSTGRES_PASSWORD: citrine
+      POSTGRES_DB: citrine
+    volumes:
+      - citrineos-pgdata:/var/lib/postgresql/data
+    networks:
+      citrineos-net:
+        aliases:
+          - ocpp-db
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U citrine -d citrine"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  rabbitmq:
+    image: rabbitmq:3.12-management-alpine
+    container_name: citrineos-rabbitmq
+    restart: unless-stopped
+    <<: *log-opts
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      citrineos-net:
+        aliases:
+          - amqp-broker
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+  citrineos:
+    # Official CitrineOS image — v1.6.0+ required for OCPP 1.6 support
+    # If no pre-built image is available for v1.6.0, build from source:
+    #   image: citrineos/citrineos-core:latest
+    # Or use the development build:
+    #   build:
+    #     context: .
+    #     dockerfile: Dockerfile
+    image: ghcr.io/citrineos/citrineos-server:v1.8.3
+    container_name: citrineos
+    restart: unless-stopped
+    <<: *log-opts
+    depends_on:
+      postgresql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      # App config — load all modules, use docker config profile
+      APP_NAME: "all"
+      APP_ENV: "docker"
+
+      # Database — uses network alias "ocpp-db" matching CitrineOS docker config
+      BOOTSTRAP_CITRINEOS_DATABASE_HOST: "ocpp-db"
+      BOOTSTRAP_CITRINEOS_DATABASE_PORT: "5432"
+      BOOTSTRAP_CITRINEOS_DATABASE_USERNAME: "citrine"
+      BOOTSTRAP_CITRINEOS_DATABASE_PASSWORD: "citrine"
+      BOOTSTRAP_CITRINEOS_DATABASE_NAME: "citrine"
+      DB_STRATEGY: "migrate"
+
+      # Logging level — debug for initial OCPP 1.6 verification
+      LOG_LEVEL: "debug"
+      NODE_ENV: "development"
+    ports:
+      - "8080:8080"
+      - "8081:8081"
+      - "8092:8092"
+    networks:
+      - citrineos-net
+    healthcheck:
+      # Check that the OCPP WebSocket port is listening
+      test: ["CMD-SHELL", "node -e \"const n=require('net');const s=n.createConnection(8092,'127.0.0.1',()=>{s.end();process.exit(0)});s.on('error',()=>process.exit(1))\""]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  graphql-engine:
+    image: hasura/graphql-engine:v2.40.3
+    container_name: citrineos-hasura
+    restart: unless-stopped
+    <<: *log-opts
+    depends_on:
+      citrineos:
+        condition: service_healthy
+    ports:
+      - "8090:8080"
+    environment:
+      HASURA_GRAPHQL_DATABASE_URL: "postgres://citrine:citrine@ocpp-db:5432/citrine"
+      HASURA_GRAPHQL_ENABLE_CONSOLE: "true"
+      HASURA_GRAPHQL_DEV_MODE: "true"
+      HASURA_GRAPHQL_ENABLED_LOG_TYPES: "startup, http-log, webhook-log, websocket-log, query-log"
+      HASURA_GRAPHQL_ENABLE_TELEMETRY: "false"
+    networks:
+      - citrineos-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/healthz || exit 1"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+      start_period: 10s
+
+  operator-ui:
+    build:
+      context: ./citrineos-operator-ui
+      dockerfile: Dockerfile
+    container_name: citrineos-operator-ui
+    restart: unless-stopped
+    <<: *log-opts
+    depends_on:
+      graphql-engine:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      # NEXT_PUBLIC_* vars are baked at build time from citrineos-operator-ui/.env.local
+      # NEXTAUTH_URL is a runtime var — must match the public host:port browsers use.
+      # On EC2: override via citrineos-operator-ui/.env.local (env_file takes precedence
+      # for keys not listed here). Set to localhost for local dev.
+      NEXT_PUBLIC_API_URL: "http://localhost:8090/v1/graphql"
+      NEXT_PUBLIC_WS_URL: "ws://localhost:8090/v1/graphql"
+      NEXT_PUBLIC_CITRINE_CORE_URL: "http://localhost:8080"
+      NEXT_PUBLIC_ADMIN_EMAIL: "admin@citrineos.com"
+      NEXT_PUBLIC_ADMIN_PASSWORD: "CitrineOS!"
+      # Local demo stack only. A named secret in a public repo invites someone
+      # to deploy with it unchanged, so this is an env var with no usable
+      # default: `docker compose up` fails loudly until you set it.
+      # Generate one with: openssl rand -base64 32
+      NEXTAUTH_SECRET: "${NEXTAUTH_SECRET:?set NEXTAUTH_SECRET before starting the demo stack}"
+    env_file:
+      - path: ./citrineos-operator-ui/.env.local
+        required: false
+    networks:
+      - citrineos-net
+
+networks:
+  citrineos-net:
+    name: vcn-bench-citrineos-net  # Pitfall 3 mitigation (Phase 17 LOCAL-01) — explicit
+                                # network name so the opti-vgi overlay can join it
+                                # via `external: true` without a project-prefix
+                                # mismatch. Use `docker compose -p vcn-bench ...` too.
+    driver: bridge
+
+volumes:
+  citrineos-pgdata:
+    driver: local
