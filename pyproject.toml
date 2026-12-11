@@ -6,8 +6,6 @@ requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 
-[project.urls]
-Repository = "https://github.com/argonne-vci/vcn-bench"
 
 # F031 — these are the packages OUR OWN tools import. Scope is deliberately
 # narrow; see the exclusions below, which are the part that is easy to get
