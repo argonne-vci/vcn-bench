@@ -19,7 +19,9 @@ A **VCN (Virtual Control Node)** is a digital twin of one controllable endpoint:
 
 A 30-VCN "Demand Response Event" scenario running end-to-end against the bundled mock CSMS: enrollment, a live power cap taking effect and releasing, and a walkthrough of the resulting scorecard.
 
-<video src="docs/images/demo.mp4" controls muted width="100%"></video>
+![VCN Bench demo: a 30-VCN Demand Response Event scenario running end-to-end](docs/images/demo.gif)
+
+[Full-quality video (MP4, with scrubbing/pause)](docs/images/demo.mp4)
 
 The Quick Start below gets you to the same dashboard in a couple of minutes.
 
