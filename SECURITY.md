@@ -5,7 +5,7 @@
 If you discover a security vulnerability in VCN Bench, please report it
 privately rather than opening a public issue.
 
-Email **<MAINTAINER_EMAIL>** with:
+Email **jharper@anl.gov** with:
 
 - A description of the vulnerability and its potential impact.
 - Steps to reproduce it (a minimal scenario file or request is ideal).
